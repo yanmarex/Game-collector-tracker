@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Backlog // Colección de Videojuegos</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src https://api.rawg.io https://media.rawg.io; media-src data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E">
 <script>
 (function(){
@@ -1302,6 +1304,7 @@
     gap:10px;
   }
   .game-title{
+    overflow-wrap:anywhere;
     font-family:'Chakra Petch',sans-serif;
     font-weight:600;
     font-size:18px;
@@ -1350,6 +1353,7 @@
   .badge.replayed svg{width:10px;height:10px;flex-shrink:0;}
 
   .review{
+    overflow-wrap:anywhere;
     font-size:13.5px;
     color:var(--text-mid);
     line-height:1.5;
@@ -2711,7 +2715,7 @@
       <div class="field">
         <label for="title">Nombre del videojuego</label>
         <div class="title-autocomplete-wrap">
-          <input type="text" id="title" required placeholder="Ej. Hollow Knight" list="titleSuggestions" autocomplete="off">
+          <input type="text" id="title" required maxlength="120" placeholder="Ej. Hollow Knight" list="titleSuggestions" autocomplete="off">
           <datalist id="titleSuggestions"></datalist>
           <div class="title-suggest-panel" id="titleSuggestPanel" style="display:none;"></div>
         </div>
@@ -2735,7 +2739,7 @@
         <div class="cover-search-panel" id="coverSearchPanel" style="display:none;">
           <div class="cover-key-row" id="coverKeyRow">
             <p class="cover-key-note">Búsqueda vía RAWG.io — necesitas una API key gratuita (un momento, es solo la primera vez).
-              <a href="https://rawg.io/apidocs" target="_blank" rel="noopener">Consíguela aquí</a>.
+              <a href="https://rawg.io/apidocs" target="_blank" rel="noopener noreferrer">Consíguela aquí</a>.
             </p>
             <div class="cover-key-input-row">
               <input type="text" id="rawgKeyInput" placeholder="Pega tu API key de RAWG">
@@ -2792,7 +2796,7 @@
         </div>
         <div class="field">
           <label for="hours" id="hoursLabel">Horas jugadas</label>
-          <input type="number" id="hours" min="0" step="0.5" placeholder="0">
+          <input type="number" id="hours" min="0" max="100000" step="0.5" placeholder="0">
           <div class="hours-breakdown" id="hoursBreakdown" style="display:none;"></div>
           <button type="button" class="sessions-link" id="openSessionsFromForm" style="display:none;"></button>
         </div>
@@ -2836,7 +2840,7 @@
 
       <div class="field">
         <label for="estPlaytime">Duración media estimada <span class="field-label-hint">(vía RAWG, opcional)</span></label>
-        <input type="number" id="estPlaytime" min="0" step="1" placeholder="Se rellena solo al elegir carátula o sugerencia">
+        <input type="number" id="estPlaytime" min="0" max="100000" step="1" placeholder="Se rellena solo al elegir carátula o sugerencia">
       </div>
 
       <div class="field">
@@ -2895,7 +2899,7 @@
 
       <div class="field">
         <label for="review">Review / comentarios</label>
-        <textarea id="review" placeholder="¿Qué te pareció? Notas, impresiones, spoilers no..."></textarea>
+        <textarea id="review" maxlength="5000" placeholder="¿Qué te pareció? Notas, impresiones, spoilers no..."></textarea>
       </div>
 
       <div class="panel-foot">
@@ -3253,18 +3257,40 @@
   };
 
   // ---------- persistence ----------
+  // Lee una lista guardada. Si está corrupta no se descarta en silencio: se
+  // aparta una copia (clave + '.corrupt') para que el siguiente save() no la pise.
+  function readStoredList(key){
+    let raw = null;
+    try{
+      raw = localStorage.getItem(key);
+      if(!raw) return [];
+      const v = JSON.parse(raw);
+      if(!Array.isArray(v)) throw new Error('no es una lista');
+      return v;
+    }catch(e){
+      console.error('Datos corruptos en ' + key, e);
+      try{ if(raw) localStorage.setItem(key + '.corrupt', raw); }catch(err){}
+      return [];
+    }
+  }
   function load(){
     try{
-      const raw = localStorage.getItem(STORAGE_KEY);
-      games = raw ? JSON.parse(raw) : [];
+      games = readStoredList(STORAGE_KEY).filter(isValidGame).map(g=>{
+        const n = normalizeImported([g])[0];
+        return n;
+      }).filter(Boolean);
       games.forEach(ensureBaseHours);
+      uniquifyIds(games, []);
     }catch(e){
       console.error('Error leyendo localStorage', e);
       games = [];
     }
     try{
-      const rawTrash = localStorage.getItem(TRASH_KEY);
-      trashedGames = rawTrash ? JSON.parse(rawTrash) : [];
+      trashedGames = readStoredList(TRASH_KEY).filter(isValidGame).map(g=>{
+        const n = normalizeImported([g])[0];
+        if(n) n.deletedAt = Number(g.deletedAt) || 0;
+        return n;
+      }).filter(Boolean);
       trashedGames.forEach(ensureBaseHours);
       const cutoff = Date.now() - TRASH_RETENTION_DAYS * 86400000;
       const before = trashedGames.length;
@@ -3296,14 +3322,24 @@
     }
   }
 
+  // Sincroniza varias pestañas abiertas: si otra pestaña guarda, recarga los datos
+  // aquí para no pisarlos después con una copia antigua.
+  window.addEventListener('storage', (e)=>{
+    if(e.key === TIMER_KEY){ timerState = loadTimer(); try{ renderTimerBar(); }catch(err){} return; }
+    if(e.key !== STORAGE_KEY && e.key !== TRASH_KEY) return;
+    load();
+    try{ renderAll(); }catch(err){}
+  });
+
   // ---------- helpers ----------
   function uid(){
     return 'g_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,8);
   }
   function escapeHtml(str){
-    const div = document.createElement('div');
-    div.textContent = str;
-    return div.innerHTML;
+    // Escapa también comillas: se usa dentro de atributos (value="…", src="…").
+    return String(str == null ? '' : str)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/`/g,'&#96;');
   }
   function statusLabel(s){
     return {completado:'Completado', jugando:'Jugando', backlog:'Backlog'}[s] || s;
@@ -3484,6 +3520,15 @@
     });
   }
 
+  // Normaliza lo que devuelve RAWG: solo texto, imágenes https y números.
+  function cleanRawg(list){
+    return (Array.isArray(list) ? list : []).filter(r=>r && typeof r === 'object' && typeof r.name === 'string').map(r=>({
+      name: r.name.slice(0, 120),
+      background_image: (typeof r.background_image === 'string' && /^https:\/\/[^\s"'<>`]{1,500}$/.test(r.background_image)) ? r.background_image : '',
+      playtime: (Number(r.playtime) > 0 && Number(r.playtime) < 100000) ? Math.round(Number(r.playtime)) : 0,
+      released: typeof r.released === 'string' ? r.released : '',
+    }));
+  }
   titleInputEl.addEventListener('input', ()=>{
     const q = titleInputEl.value.trim();
     clearTimeout(titleSearchDebounce);
@@ -3504,7 +3549,7 @@
         if(!res.ok) return;
         const json = await res.json();
         const localTitlesLower = localMatches.map(g=>g.title.toLowerCase());
-        const rawgMatches = (json.results || []).filter(r => !localTitlesLower.includes((r.name||'').toLowerCase()));
+        const rawgMatches = cleanRawg(json.results).filter(r => !localTitlesLower.includes((r.name||'').toLowerCase()));
         if(titleInputEl.value.trim() === q){
           renderTitleSuggestions(localMatches, rawgMatches);
         }
@@ -3781,7 +3826,7 @@
       }
       if(!res.ok) throw new Error('Fallo en la búsqueda (' + res.status + ')');
       const json = await res.json();
-      const results = (json.results || []).filter(r=>r.background_image);
+      const results = cleanRawg(json.results).filter(r=>r.background_image);
       if(results.length === 0){
         coverResultsEl.innerHTML = `<div class="cover-search-msg">Sin resultados con imagen para "${escapeHtml(query)}".</div>`;
         return;
@@ -4361,7 +4406,17 @@
     ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
   }
   function fcWrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines){
-    const words = text.split(' ');
+    // Palabras más anchas que la línea (títulos sin espacios, japonés/chino…) se parten por caracteres.
+    const words = [];
+    for(const w of String(text).split(' ')){
+      if(ctx.measureText(w).width <= maxWidth){ words.push(w); continue; }
+      let chunk = '';
+      for(const ch of Array.from(w)){
+        if(chunk && ctx.measureText(chunk + ch).width > maxWidth){ words.push(chunk); chunk = ch; }
+        else chunk += ch;
+      }
+      if(chunk) words.push(chunk);
+    }
     let line = '', lines = [];
     for(const word of words){
       const test = line ? line + ' ' + word : word;
@@ -4375,7 +4430,9 @@
     if(line) lines.push(line);
     if(maxLines && lines.length > maxLines){
       lines = lines.slice(0, maxLines);
-      lines[maxLines - 1] = lines[maxLines - 1].replace(/\s*\S*$/, '') + '…';
+      let last = Array.from(lines[maxLines - 1]);
+      while(last.length > 1 && ctx.measureText(last.join('') + '…').width > maxWidth) last.pop();
+      lines[maxLines - 1] = last.join('').replace(/\s+$/, '') + '…';
     }
     lines.forEach((l, i)=> ctx.fillText(l, x, y + i * lineHeight));
     return lines.length;
@@ -5287,6 +5344,7 @@
     if(editingId){
       const idx = games.findIndex(g=>g.id === editingId);
       if(idx !== -1){ games[idx] = {...games[idx], ...data}; }
+      else showToast('Este juego ya no existe (¿lo eliminaste en otra pestaña?). No se guardaron los cambios.', 'err');
     } else {
       const maxPriority = games.reduce((m,g)=> Math.max(m, g.priority ?? -1), -1);
       games.unshift({ id: uid(), createdAt: Date.now(), priority: maxPriority + 1, ...data });
@@ -5304,11 +5362,12 @@
     const [removed] = games.splice(idx, 1);
     trashedGames.unshift({ ...removed, deletedAt: Date.now() });
     save();
-    saveTrash();
+    const trashOk = saveTrash();
     renderAll();
     updateTrashBadge();
     Sound.delete();
-    showToast(`"${removed.title}" eliminado.`, 'ok', 'Deshacer', ()=> restoreFromTrash(removed.id, true));
+    if(!trashOk) showToast(`"${removed.title}" eliminado, pero la papelera está llena: solo podrás deshacerlo ahora, no después de cerrar la app.`, 'err', 'Deshacer', ()=> restoreFromTrash(removed.id, true));
+    else showToast(`"${removed.title}" eliminado.`, 'ok', 'Deshacer', ()=> restoreFromTrash(removed.id, true));
   }
 
   function restoreFromTrash(id, silent){
@@ -5485,6 +5544,7 @@
     sessionsGameId = id;
     document.getElementById('sessionsGameTitle').textContent = g.title;
     document.getElementById('sessionDate').value = todayLocalISO();
+    document.getElementById('sessionDate').max = todayLocalISO();
     document.getElementById('sessionHours').value = '';
     document.getElementById('sessionNote').value = '';
     renderSessionsList();
@@ -5530,8 +5590,12 @@
     const date = document.getElementById('sessionDate').value;
     const hours = parseFloat(document.getElementById('sessionHours').value);
     const note = document.getElementById('sessionNote').value.trim().slice(0,80);
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(date) || !(hours > 0)){
-      showToast('Indica una fecha y unas horas válidas.', 'err');
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date) || !(hours > 0) || hours > 24){
+      showToast('Indica una fecha y unas horas válidas (máx. 24 h por sesión).', 'err');
+      return;
+    }
+    if(date > todayLocalISO()){
+      showToast('La fecha de la sesión no puede ser futura.', 'err');
       return;
     }
     if(!Array.isArray(g.sessions)) g.sessions = [];
@@ -5595,7 +5659,10 @@
   function loadTimer(){
     try{
       const t = JSON.parse(localStorage.getItem(TIMER_KEY) || 'null');
-      if(t && typeof t.gameId === 'string' && typeof t.startedAt === 'number') return t;
+      if(t && typeof t.gameId === 'string' && typeof t.startedAt === 'number' && isFinite(t.startedAt)){
+        if(t.startedAt > Date.now()) t.startedAt = Date.now(); // reloj adelantado/atrasado: nunca en el futuro
+        return t;
+      }
     }catch(e){}
     return null;
   }
@@ -6477,14 +6544,19 @@
 
   function bulkApply(label, fn){
     if(!selectedIds.size) return;
-    const snap = { g: JSON.stringify(games), t: JSON.stringify(trashedGames) };
+    // Solo se guarda el estado de los juegos afectados: así «Deshacer» no pisa
+    // otros cambios hechos mientras tanto (sesiones, ediciones…).
+    const before = [];
+    games.forEach((g,i)=>{ if(selectedIds.has(g.id)) before.push({ idx: i, json: JSON.stringify(g) }); });
     const targets = games.filter(g=>selectedIds.has(g.id));
     fn(targets);
     save(); saveTrash();
     renderAll(); updateTrashBadge(); renderTimerBar();
     showToast(label + ' (' + targets.length + ')', 'ok', 'Deshacer', ()=>{
-      games = JSON.parse(snap.g);
-      trashedGames = JSON.parse(snap.t);
+      const ids = new Set(before.map(b=>JSON.parse(b.json).id));
+      games = games.filter(g=>!ids.has(g.id));
+      trashedGames = trashedGames.filter(g=>!ids.has(g.id));
+      before.forEach(b=>{ games.splice(Math.min(b.idx, games.length), 0, JSON.parse(b.json)); });
       save(); saveTrash(); renderAll(); updateTrashBadge(); renderTimerBar();
       Sound.click();
     });
@@ -6664,11 +6736,17 @@
     document.getElementById('hud-horas').textContent = formatHours(totalHours);
 
     // filter + search
-    const q = document.getElementById('search').value.trim().toLowerCase();
+    // quitar filtros de etiquetas que ya no existen (si no, quedaría «Sin resultados» sin forma de limpiarlo)
+    if(activeTagFilters.size){
+      const existing = new Set(games.flatMap(g=>Array.isArray(g.tags) ? g.tags : []));
+      [...activeTagFilters].forEach(t=>{ if(!existing.has(t)) activeTagFilters.delete(t); });
+    }
+    const fold = (t)=> String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const q = fold(document.getElementById('search').value.trim());
     let list = games.filter(g=>{
       const matchesFilter = currentView === 'kanban' || currentFilter === 'todos' || g.status === currentFilter;
-      const tagsText = Array.isArray(g.tags) ? g.tags.join(' ').toLowerCase() : '';
-      const matchesSearch = !q || g.title.toLowerCase().includes(q) || g.console.toLowerCase().includes(q) || tagsText.includes(q);
+      const tagsText = Array.isArray(g.tags) ? fold(g.tags.join(' ')) : '';
+      const matchesSearch = !q || fold(g.title).includes(q) || fold(g.console).includes(q) || tagsText.includes(q);
       const matchesTags = activeTagFilters.size === 0 || (Array.isArray(g.tags) && g.tags.some(t=>activeTagFilters.has(t)));
       const matchesFav = !showFavoritesOnly || !!g.favorite;
       const matchesList = !activeList || (Array.isArray(g.lists) && g.lists.includes(activeList));
@@ -7067,8 +7145,10 @@
   });
 
   function csvEscape(val){
-    const s = String(val === undefined || val === null ? '' : val);
-    if(/[",\n;]/.test(s)) return '"' + s.replace(/"/g,'""') + '"';
+    let s = String(val === undefined || val === null ? '' : val);
+    // Evita la inyección de fórmulas al abrir el CSV en Excel/Sheets (=, +, -, @ al inicio de un texto).
+    if(typeof val === 'string' && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if(/[",\n;\r]/.test(s)) return '"' + s.replace(/"/g,'""') + '"';
     return s;
   }
   function gamesToCSV(list){
@@ -7170,27 +7250,42 @@
   function isValidGame(g){
     return g && typeof g === 'object' && typeof g.title === 'string' && g.title.trim().length > 0;
   }
+  const IMPORT_MAX_GAMES = 5000;
+  const IMPORT_MAX_BYTES = 40 * 1024 * 1024;
+  function safeCover(v){
+    if(typeof v !== 'string' || v.length > 3000000) return '';
+    if(/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(v)) return v;
+    if(/^https:\/\/[^\s"'<>`]{1,500}$/.test(v)) return v;
+    return '';
+  }
+  function safeStr(v, max, fallback){ return typeof v === 'string' ? v.slice(0, max) : (fallback || ''); }
+  function safeNum(v, max){ const n = typeof v === 'number' ? v : parseFloat(v); return (isFinite(n) && n >= 0) ? Math.min(n, max) : 0; }
+  // Garantiza ids únicos (dentro del lote y frente a los juegos que ya existen).
+  function uniquifyIds(list, existing){
+    const used = new Set(existing.map(g=>g.id));
+    list.forEach(g=>{ if(used.has(g.id)) g.id = uid(); used.add(g.id); });
+  }
   function normalizeImported(list){
-    return list.filter(isValidGame).map((g,i)=>({
-      id: (typeof g.id === 'string' && g.id) ? g.id : uid(),
+    return list.slice(0, IMPORT_MAX_GAMES).filter(isValidGame).map((g,i)=>({
+      id: (typeof g.id === 'string' && /^[\w-]{1,64}$/.test(g.id)) ? g.id : uid(),
       createdAt: typeof g.createdAt === 'number' ? g.createdAt : Date.now(),
-      title: String(g.title).trim(),
-      console: typeof g.console === 'string' ? g.console : 'PC',
+      title: String(g.title).trim().slice(0,120),
+      console: safeStr(g.console, 40, 'PC') || 'PC',
       ownership: ['Físico','Digital','Suscripción'].includes(g.ownership) ? g.ownership : 'Digital',
-      review: typeof g.review === 'string' ? g.review : '',
+      review: safeStr(g.review, 5000),
       rating: [0,1,2,3,4,5].includes(Number(g.rating)) ? Number(g.rating) : 0,
       status: ['completado','jugando','backlog'].includes(g.status) ? g.status : 'backlog',
-      hours: (typeof g.hours === 'number' && g.hours >= 0) ? g.hours : (parseFloat(g.hours) || 0),
-      baseHours: (typeof g.baseHours === 'number' && g.baseHours >= 0) ? g.baseHours : undefined,
-      tags: Array.isArray(g.tags) ? g.tags.filter(t=>typeof t === 'string' && t.trim()).map(t=>t.trim()) : [],
+      hours: safeNum(g.hours, 100000),
+      baseHours: (typeof g.baseHours === 'number' && isFinite(g.baseHours) && g.baseHours >= 0) ? Math.min(g.baseHours, 100000) : undefined,
+      tags: Array.isArray(g.tags) ? g.tags.filter(t=>typeof t === 'string' && t.trim()).map(t=>t.trim().slice(0,30)).slice(0,30) : [],
       favorite: g.favorite === true,
       startDate: /^\d{4}-\d{2}-\d{2}$/.test(g.startDate) ? g.startDate : '',
       endDate: /^\d{4}-\d{2}-\d{2}$/.test(g.endDate) ? g.endDate : '',
-      cover: typeof g.cover === 'string' ? g.cover : '',
+      cover: safeCover(g.cover),
       replayed: g.replayed === true,
-      replayCount: (typeof g.replayCount === 'number' && g.replayCount >= 0) ? g.replayCount : (parseInt(g.replayCount,10) || 0),
-      priority: typeof g.priority === 'number' ? g.priority : i,
-      estPlaytime: (typeof g.estPlaytime === 'number' && g.estPlaytime >= 0) ? g.estPlaytime : (parseFloat(g.estPlaytime) || 0),
+      replayCount: Math.round(safeNum(g.replayCount, 9999)),
+      priority: (typeof g.priority === 'number' && isFinite(g.priority)) ? g.priority : i,
+      estPlaytime: safeNum(g.estPlaytime, 100000),
       subRatings: (g.subRatings && typeof g.subRatings === 'object' && ['story','gameplay','graphics','music'].some(k=>Number(g.subRatings[k]) > 0))
         ? Object.fromEntries(['story','gameplay','graphics','music'].map(k=>[k, [0,1,2,3,4,5].includes(Number(g.subRatings[k])) ? Number(g.subRatings[k]) : 0])) : null,
       trophies: (g.trophies && typeof g.trophies === 'object' && (Number(g.trophies.total) > 0 || g.trophies.platinum === true))
@@ -7204,10 +7299,10 @@
         const total = Math.min(99, Math.max(Math.round(Number(g.endings.total) || 0), items.length));
         return (items.length || total) ? { total, items } : null;
       })() : null,
-      lists: Array.isArray(g.lists) ? [...new Set(g.lists.filter(x=>typeof x === 'string' && x.trim()).map(x=>x.trim().slice(0,30)))] : [],
+      lists: Array.isArray(g.lists) ? [...new Set(g.lists.filter(x=>typeof x === 'string' && x.trim()).map(x=>x.trim().slice(0,30)))].slice(0,50) : [],
       sessions: Array.isArray(g.sessions) ? g.sessions
-        .filter(s=>s && /^\d{4}-\d{2}-\d{2}$/.test(s.date) && Number(s.hours) > 0)
-        .map(s=>({ id: (typeof s.id === 'string' && s.id) ? s.id : uid(), date: s.date, hours: Number(s.hours), note: typeof s.note === 'string' ? s.note.slice(0,80) : '' })) : [],
+        .slice(0,5000).filter(s=>s && /^\d{4}-\d{2}-\d{2}$/.test(s.date) && Number(s.hours) > 0 && isFinite(Number(s.hours)))
+        .map(s=>({ id: (typeof s.id === 'string' && /^[\w-]{1,64}$/.test(s.id)) ? s.id : uid(), date: s.date, hours: Math.min(Number(s.hours), 1000), note: typeof s.note === 'string' ? s.note.slice(0,80) : '' })) : [],
     }));
   }
 
@@ -7217,6 +7312,11 @@
   importFileInput.addEventListener('change', (e)=>{
     const file = e.target.files[0];
     if(!file) return;
+    if(file.size > IMPORT_MAX_BYTES){
+      showToast('El archivo es demasiado grande (máx. 40 MB).', 'err');
+      importFileInput.value = '';
+      return;
+    }
     const reader = new FileReader();
     reader.onload = (ev)=>{
       let parsed;
@@ -7227,7 +7327,7 @@
         importFileInput.value = '';
         return;
       }
-      const rawList = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.games) ? parsed.games : null);
+      const rawList = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.games) ? parsed.games : null);
       if(!rawList){
         showToast('El archivo no tiene un formato reconocido.', 'err');
         importFileInput.value = '';
@@ -7235,6 +7335,7 @@
       }
       const imported = normalizeImported(rawList);
       imported.forEach(ensureBaseHours);
+      uniquifyIds(imported, []);
       if(imported.length === 0){
         showToast('No se encontraron juegos válidos en el archivo.', 'err');
         importFileInput.value = '';
@@ -7252,6 +7353,7 @@
         if(!Array.isArray(parsed) && Array.isArray(parsed.goals)){ goals = normalizeGoals(parsed.goals); saveGoals(); }
         if(!Array.isArray(parsed) && parsed.rankings){ rankings = normalizeRankings(parsed.rankings); saveRankings(); }
       } else {
+        uniquifyIds(imported, games);
         games = games.concat(imported);
       }
       mergeImportedListNames(!Array.isArray(parsed) ? parsed.lists : []);
@@ -7763,7 +7865,15 @@
     ctx.fillStyle = 'rgba(241,242,246,0.8)';
     ctx.font = `600 ${fontPx}px Inter, sans-serif`;
     ctx.textAlign = 'center';
-    const words = g.title.split(' ');
+    const words = [];
+    for(const wd0 of g.title.split(' ')){
+      if(ctx.measureText(wd0).width <= w - 12){ words.push(wd0); continue; }
+      let chunk = '';
+      for(const ch of Array.from(wd0)){
+        if(chunk && ctx.measureText(chunk + ch).width > w - 12){ words.push(chunk); chunk = ch; } else chunk += ch;
+      }
+      if(chunk) words.push(chunk);
+    }
     let line = '', lines = [];
     for(const wd of words){
       const t = line ? line + ' ' + wd : wd;
@@ -7852,7 +7962,7 @@
     const original = btn.innerHTML; btn.disabled = true; btn.innerHTML = 'Generando…';
     try{
       await document.fonts.ready;
-      const W = 1080, headerH = 210, rowH = 138, cw = 90, ch = 120, footerH = 70;
+      const W = 1080, headerH = 210, rowH = 158, cw = 90, ch = 120, footerH = 70;
       const H = headerH + list.length * rowH + footerH;
       const canvas = document.createElement('canvas');
       canvas.width = W; canvas.height = H;
@@ -7878,20 +7988,20 @@
         ctx.fillStyle = i === 0 ? '#E3A857' : i < 3 ? '#F1F2F6' : '#8890A6';
         ctx.font = '700 56px "Chakra Petch", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(String(i + 1), 100, y + 78);
+        ctx.fillText(String(i + 1), 100, y + Math.round((rowH - 12) / 2) + 20);
         ctx.textAlign = 'left';
-        const cx = 156, cy = y + 6;
+        const cx = 156, cy = y + Math.round((rowH - 12 - ch) / 2);
         ctx.save();
         fcRoundRectPath(ctx, cx, cy, cw, ch, 10); ctx.clip();
         if(imgs[i]) fcDrawCover(ctx, imgs[i], cx, cy, cw, ch); else drawPlaceholder(ctx, g, cx, cy, cw, ch, 12);
         ctx.restore();
         ctx.fillStyle = '#F5F6FA';
         ctx.font = '700 34px "Chakra Petch", sans-serif';
-        const lines = fcWrapText(ctx, g.title, 272, y + 48, W - 272 - 70, 40, 2);
+        const lines = fcWrapText(ctx, g.title, 272, y + 50, W - 272 - 70, 40, 2);
         ctx.fillStyle = '#A7ACBC';
         ctx.font = '500 20px "JetBrains Mono", monospace';
         const sub = platformShort(g.console).toUpperCase() + (g.hours ? '  ·  ' + formatHours(g.hours) + ' h' : '');
-        const subY = y + 48 + (lines - 1) * 40 + 34;
+        const subY = y + 50 + (lines - 1) * 40 + 38;
         ctx.fillText(sub, 272, subY);
         if(g.rating){
           const sx = 272 + ctx.measureText(sub).width + 28;
