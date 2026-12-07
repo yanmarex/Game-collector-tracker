@@ -1113,12 +1113,27 @@ if(window.document.fonts && document.fonts.load){
   .reset-link:focus-visible{opacity:1;outline:1px solid var(--border-hover);}
 
   /* ---------- KANBAN VIEW ---------- */
+
+  .badge.status-deseado{color:var(--pink);background:var(--pink-dim);}
+  .list-badge.status-deseado{color:var(--pink);background:var(--pink-dim);}
+  .list-stripe.status-deseado{background:var(--pink);}
+  .card.status-deseado::before{background:var(--pink);}
+  .fc-status-chip.status-deseado{color:var(--pink);background:var(--pink-dim);}
+  .status-opt.sel[data-v="deseado"]{border-color:var(--pink);color:var(--pink);background:var(--pink-dim);}
+  .kanban-col[data-status="deseado"] .kanban-col-dot{background:var(--pink);}
+  .wish-row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;margin:8px 0 2px;}
+  .wish-price{font-family:'JetBrains Mono',monospace;color:var(--text-hi);}
+  .wish-price small{color:var(--text-dim, var(--text));font-family:Inter,sans-serif;}
+  .wish-deal{color:#2A0E0B;background:var(--gold);border-radius:6px;padding:2px 8px;font-weight:700;font-size:11.5px;letter-spacing:.03em;}
+  .wish-have{margin-left:auto;}
+  .wish-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .kanban-card-price{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--pink);}
   .kanban-view{
     max-width:1300px;
     margin:26px auto 0;
     padding:0 6vw;
     display:grid;
-    grid-template-columns:repeat(3, minmax(260px, 1fr));
+    grid-template-columns:repeat(4, minmax(220px, 1fr));
     gap:16px;
     align-items:start;
   }
@@ -2633,6 +2648,7 @@ if(window.document.fonts && document.fonts.load){
     <button class="filter-btn" data-filter="completado">Completados</button>
     <button class="filter-btn" data-filter="jugando">Jugando</button>
     <button class="filter-btn" data-filter="backlog">Backlog</button>
+    <button class="filter-btn" data-filter="deseado" id="wishFilterBtn">Deseados</button>
     <span class="filter-divider"></span>
     <button class="filter-btn fav-filter-btn" id="favFilterBtn" title="Mostrar solo favoritos">
       <svg viewBox="0 0 24 24" class="fav-filter-icon"><path d="M12 2.5l2.9 6.4 6.9.7-5.2 4.7 1.5 6.9-6.1-3.6-6.1 3.6 1.5-6.9-5.2-4.7 6.9-.7z"/></svg>
@@ -2942,6 +2958,15 @@ if(window.document.fonts && document.fonts.load){
           <div class="status-opt" data-v="completado">Completado</div>
           <div class="status-opt" data-v="jugando">Jugando</div>
           <div class="status-opt" data-v="backlog">Backlog</div>
+          <div class="status-opt" data-v="deseado">Deseado</div>
+        </div>
+      </div>
+
+      <div class="field" id="wishFieldsWrap" style="display:none;">
+        <label>Lista de deseados</label>
+        <div class="wish-fields">
+          <div><input type="number" id="targetPrice" min="0" max="100000" step="any" placeholder="Precio objetivo"><div class="field-hint" style="margin-top:4px;">Lo máximo que pagarías.</div></div>
+          <div><input type="number" id="seenPrice" min="0" max="100000" step="any" placeholder="Precio actual"><div class="field-hint" style="margin-top:4px;">El último que viste. Si es igual o menor al objetivo, aparece «¡En oferta!».</div></div>
         </div>
       </div>
 
@@ -3134,7 +3159,7 @@ if(window.document.fonts && document.fonts.load){
 <div class="bulk-bar" id="bulkBar">
   <span class="bulk-count" id="bulkCount">0 seleccionados</span>
   <button type="button" class="btn-io" id="bulkSelectAll">Todos</button>
-  <select id="bulkStatus" aria-label="Cambiar estado"><option value="">Estado…</option><option value="backlog">Backlog</option><option value="jugando">Jugando</option><option value="completado">Completado</option></select>
+  <select id="bulkStatus" aria-label="Cambiar estado"><option value="">Estado…</option><option value="backlog">Backlog</option><option value="deseado">Deseado</option><option value="jugando">Jugando</option><option value="completado">Completado</option></select>
   <select id="bulkConsole" aria-label="Cambiar consola"><option value="">Consola…</option></select>
   <select id="bulkOwnership" aria-label="Cambiar formato"><option value="">Formato…</option><option>Físico</option><option>Digital</option><option>Suscripción</option></select>
   <select id="bulkListAdd" aria-label="Añadir a lista"></select>
@@ -3165,14 +3190,16 @@ if(window.document.fonts && document.fonts.load){
             <option value="days">Jugar días distintos</option>
           </select>
           <select id="goalPeriod" aria-label="Periodo">
-            <option value="year">Este año</option>
+            <option value="week">Esta semana</option>
             <option value="month">Este mes</option>
+            <option value="quarter">Este trimestre</option>
+            <option value="year">Este año</option>
           </select>
           <input type="number" id="goalTarget" min="1" max="9999" step="1" placeholder="Cantidad" required aria-label="Cantidad objetivo">
           <button type="submit" class="btn-io">Crear meta</button>
         </form>
         <div class="goals-list" id="goalsList"></div>
-        <p class="field-hint" style="margin-top:10px;">Los juegos completados cuentan por su fecha de finalización; las horas y los días, por tus sesiones registradas.</p>
+        <p class="field-hint" style="margin-top:10px;">Los juegos completados cuentan por su fecha de finalización; las horas y los días, por tus sesiones registradas. Las metas se reinician solas al empezar cada semana, mes, trimestre o año (la semana va de lunes a domingo).</p>
       </section>
       <section>
         <div class="goals-head-row"><h4>Logros <span id="achCount" class="field-label-hint"></span></h4></div>
@@ -3644,7 +3671,7 @@ if(window.document.fonts && document.fonts.load){
       .replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/`/g,'&#96;');
   }
   function statusLabel(s){
-    return {completado:'Completado', jugando:'Jugando', backlog:'Backlog'}[s] || s;
+    return {completado:'Completado', jugando:'Jugando', backlog:'Backlog', deseado:'Deseado'}[s] || s;
   }
   function formatHours(h){
     const n = Number(h) || 0;
@@ -3699,6 +3726,28 @@ if(window.document.fonts && document.fonts.load){
   function starSVG(filled){
     return `<svg viewBox="0 0 24 24" class="${filled?'star-fill':'star-empty'}"><path d="M12 2.5l2.9 6.4 6.9.7-5.2 4.7 1.5 6.9-6.1-3.6-6.1 3.6 1.5-6.9-5.2-4.7 6.9-.7z"/></svg>`;
   }
+  function fmtMoney(n){ n = Number(n) || 0; return '$' + (Math.round(n) === n ? String(n) : n.toFixed(2)); }
+  const ownedGames = ()=> games.filter(g=>g.status !== 'deseado');
+  const wishGames = ()=> games.filter(g=>g.status === 'deseado');
+  function isDeal(g){ return g.status === 'deseado' && g.targetPrice > 0 && g.seenPrice > 0 && g.seenPrice <= g.targetPrice; }
+  function renderWishRow(g){
+    if(g.status !== 'deseado') return '';
+    const parts = [];
+    if(g.targetPrice > 0) parts.push(`<span class="wish-price"><small>Objetivo</small> ${fmtMoney(g.targetPrice)}</span>`);
+    if(g.seenPrice > 0) parts.push(`<span class="wish-price"><small>Ahora</small> ${fmtMoney(g.seenPrice)}</span>`);
+    if(isDeal(g)) parts.push('<span class="wish-deal">¡En oferta!</span>');
+    return `<div class="wish-row">${parts.join('')}<button type="button" class="icon-btn wish-have">¡Ya lo tengo!</button></div>`;
+  }
+  function markAsOwned(id){
+    const g = games.find(x=>x.id === id); if(!g) return;
+    const before = { status: g.status, targetPrice: g.targetPrice, seenPrice: g.seenPrice };
+    g.status = 'backlog'; g.targetPrice = 0; g.seenPrice = 0;
+    save(); renderAll();
+    showToast(`«${g.title}» pasa a tu backlog.`, 'ok', 'Deshacer', ()=>{
+      const x = games.find(y=>y.id === id); if(!x) return;
+      Object.assign(x, before); save(); renderAll();
+    });
+  }
   function renderCardStars(rating){
     let html = '<div class="stars">';
     for(let i=1;i<=5;i++){ html += starSVG(i<=rating); }
@@ -3726,6 +3775,7 @@ if(window.document.fonts && document.fonts.load){
   // form status picker
   const statusPickerEl = document.getElementById('statusPicker');
   function renderStatusPicker(){
+    const wf = document.getElementById('wishFieldsWrap'); if(wf) wf.style.display = currentStatus === 'deseado' ? '' : 'none';
     [...statusPickerEl.children].forEach(el=>{
       el.classList.toggle('sel', el.dataset.v === currentStatus);
     });
@@ -4223,6 +4273,8 @@ if(window.document.fonts && document.fonts.load){
     document.getElementById('review').value = game ? game.review : '';
     document.getElementById('hours').value = game ? (Number(game.baseHours) || '') : '';
     document.getElementById('estPlaytime').value = game && game.estPlaytime ? game.estPlaytime : '';
+    document.getElementById('targetPrice').value = game && game.targetPrice ? game.targetPrice : '';
+    document.getElementById('seenPrice').value = game && game.seenPrice ? game.seenPrice : '';
     document.getElementById('startDate').value = game && game.startDate ? game.startDate : '';
     document.getElementById('endDate').value = game && game.endDate ? game.endDate : '';
     currentRating = game ? game.rating : 0;
@@ -4386,6 +4438,8 @@ if(window.document.fonts && document.fonts.load){
   });
 
   function renderStats(){
+    const wishAll = wishGames();
+    const games = ownedGames();
     if(games.length === 0){
       statsBody.innerHTML = `<div class="stats-empty">Todavía no hay juegos registrados. Añade alguno para ver tus estadísticas.</div>`;
       return;
@@ -4476,6 +4530,16 @@ if(window.document.fonts && document.fonts.load){
       </div>
 
       ${renderActivitySection()}
+
+      ${wishAll.length ? (()=>{
+        const tgt = wishAll.reduce((a,g)=>a+(g.targetPrice||0),0);
+        const deals = wishAll.filter(isDeal);
+        return `<div class="stats-section"><h4>Lista de deseados</h4><div class="stat-summary">
+          <div class="cell"><span class="val">${wishAll.length}</span><span class="lbl">Juegos deseados</span></div>
+          <div class="cell"><span class="val">${tgt ? fmtMoney(tgt) : '—'}</span><span class="lbl">Coste objetivo total</span></div>
+          <div class="cell"><span class="val">${deals.length}</span><span class="lbl">En oferta ahora</span></div>
+        </div>${deals.length ? `<div class="field-hint" style="margin-top:8px;">🔥 ${deals.map(g=>escapeHtml(g.title)).join(' · ')}</div>` : ''}</div>`;
+      })() : ''}
 
       <div class="stats-section">
         <h4>Tasa de finalización</h4>
@@ -5693,6 +5757,8 @@ if(window.document.fonts && document.fonts.load){
       baseHours: baseHoursInput,
       hours: Math.round((baseHoursInput + editingSessionsSum()) * 100) / 100,
       estPlaytime: Math.max(0, parseFloat(document.getElementById('estPlaytime').value) || 0),
+      targetPrice: currentStatus === 'deseado' ? Math.min(100000, Math.max(0, Math.round((parseFloat(document.getElementById('targetPrice').value) || 0) * 100) / 100)) : 0,
+      seenPrice: currentStatus === 'deseado' ? Math.min(100000, Math.max(0, Math.round((parseFloat(document.getElementById('seenPrice').value) || 0) * 100) / 100)) : 0,
       tags: [...currentTags],
       lists: [...currentLists],
       subRatings: extras.sub,
@@ -6185,6 +6251,7 @@ if(window.document.fonts && document.fonts.load){
   const GOALS_KEY = 'gameCollectorTracker.goals';
   const ACH_SEEN_KEY = 'gameCollectorTracker.achievementsSeen';
   const goalsOverlay = document.getElementById('goalsOverlay');
+  const GOAL_PERIODS = ['week','month','quarter','year'];
   let goals = [];
   try{
     const g = JSON.parse(localStorage.getItem(GOALS_KEY) || '[]');
@@ -6192,45 +6259,62 @@ if(window.document.fonts && document.fonts.load){
   }catch(e){ goals = []; }
   function normalizeGoals(list){
     if(!Array.isArray(list)) return [];
-    return list.filter(g=>g && ['completed','hours','days'].includes(g.type) && ['year','month'].includes(g.period) && Number(g.target) > 0)
+    return list.filter(g=>g && ['completed','hours','days'].includes(g.type) && GOAL_PERIODS.includes(g.period) && Number(g.target) > 0)
       .map(g=>({ id: (typeof g.id === 'string' && g.id) ? g.id : uid(), type: g.type, period: g.period, target: Math.min(9999, Math.round(Number(g.target))), doneKey: typeof g.doneKey === 'string' ? g.doneKey : '' }));
   }
   function saveGoals(){ try{ localStorage.setItem(GOALS_KEY, JSON.stringify(goals)); scheduleAutoBackup(); }catch(e){} }
 
-  function periodKeyNow(period){
-    const k = todayLocalISO();
-    return period === 'year' ? k.slice(0,4) : k.slice(0,7);
+  function isoLocal(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+  // Rango [start, end] (fechas ISO locales, ambas incluidas) del periodo actual
+  function periodRange(period){
+    const now = new Date(); now.setHours(0,0,0,0);
+    const y = now.getFullYear(), m = now.getMonth();
+    let a, z, key;
+    if(period === 'week'){
+      a = new Date(now); a.setDate(a.getDate() - ((a.getDay() + 6) % 7));
+      z = new Date(a); z.setDate(z.getDate() + 6);
+      key = 'W' + isoLocal(a);
+    } else if(period === 'quarter'){
+      const q = Math.floor(m / 3);
+      a = new Date(y, q*3, 1); z = new Date(y, q*3 + 3, 0);
+      key = y + 'Q' + (q+1);
+    } else if(period === 'year'){
+      a = new Date(y, 0, 1); z = new Date(y, 11, 31); key = String(y);
+    } else {
+      a = new Date(y, m, 1); z = new Date(y, m+1, 0); key = isoLocal(a).slice(0,7);
+    }
+    return { start: isoLocal(a), end: isoLocal(z), key, endDate: z };
   }
+  const inRange = (d, r) => typeof d === 'string' && d >= r.start && d <= r.end;
   function goalProgress(goal){
-    const key = periodKeyNow(goal.period);
+    const r = periodRange(goal.period), key = r.key;
     let cur = 0;
     if(goal.type === 'completed'){
-      cur = games.filter(g=>g.status === 'completado' && (g.endDate || '').startsWith(key)).length;
+      cur = games.filter(g=>g.status === 'completado' && inRange(g.endDate, r)).length;
     } else if(goal.type === 'hours'){
-      games.forEach(g=>(g.sessions || []).forEach(s=>{ if((s.date || '').startsWith(key)) cur += Number(s.hours) || 0; }));
+      games.forEach(g=>(g.sessions || []).forEach(s=>{ if(inRange(s.date, r)) cur += Number(s.hours) || 0; }));
       cur = Math.round(cur * 100) / 100;
     } else {
       const days = new Set();
-      games.forEach(g=>(g.sessions || []).forEach(s=>{ if((s.date || '').startsWith(key)) days.add(s.date); }));
+      games.forEach(g=>(g.sessions || []).forEach(s=>{ if(inRange(s.date, r)) days.add(s.date); }));
       cur = days.size;
     }
     return { cur, key };
   }
   function goalLabel(goal){
     const now = new Date();
-    const when = goal.period === 'year' ? 'en ' + now.getFullYear()
-      : 'en ' + now.toLocaleDateString('es-ES', { month:'long', year:'numeric' });
+    const when = { week: 'esta semana', month: 'este mes', quarter: 'este trimestre', year: 'en ' + now.getFullYear() }[goal.period] || '';
     if(goal.type === 'completed') return `Completar ${goal.target} ${goal.target === 1 ? 'juego' : 'juegos'} ${when}`;
     if(goal.type === 'hours') return `Jugar ${goal.target} h ${when}`;
     return `Jugar ${goal.target} ${goal.target === 1 ? 'día' : 'días'} ${when}`;
   }
   function daysLeftInPeriod(period){
     const now = new Date(); now.setHours(0,0,0,0);
-    const end = period === 'year' ? new Date(now.getFullYear(), 11, 31) : new Date(now.getFullYear(), now.getMonth()+1, 0);
-    return Math.round((end - now) / 86400000);
+    return Math.max(0, Math.round((periodRange(period).endDate - now) / 86400000));
   }
 
   function computeMetrics(){
+    const games = ownedGames();
     const m = {};
     m.games = games.length;
     const done = games.filter(g=>g.status === 'completado');
@@ -6338,7 +6422,7 @@ if(window.document.fonts && document.fonts.load){
   function renderGoalsModal(){
     const list = document.getElementById('goalsList');
     if(!goals.length){
-      list.innerHTML = '<div class="goals-empty">Aún no tienes metas. Crea una, por ejemplo «Completar 12 juegos este año».</div>';
+      list.innerHTML = '<div class="goals-empty">Aún no tienes metas. Crea una, por ejemplo «Jugar 20 h esta semana» o «Completar 12 juegos este año».</div>';
     } else {
       list.innerHTML = goals.map(goal=>{
         const { cur } = goalProgress(goal);
@@ -7097,7 +7181,8 @@ if(window.document.fonts && document.fonts.load){
   function renderAll(){
     checkProgress();
     // HUD
-    document.getElementById('hud-total').textContent = games.length;
+    document.getElementById('hud-total').textContent = ownedGames().length;
+    { const wc = games.length - ownedGames().length; const wb = document.getElementById('wishFilterBtn'); if(wb) wb.textContent = wc ? `Deseados (${wc})` : 'Deseados'; }
     document.getElementById('hud-completado').textContent = games.filter(g=>g.status==='completado').length;
     document.getElementById('hud-jugando').textContent = games.filter(g=>g.status==='jugando').length;
     document.getElementById('hud-backlog').textContent = games.filter(g=>g.status==='backlog').length;
@@ -7113,7 +7198,7 @@ if(window.document.fonts && document.fonts.load){
     const fold = (t)=> String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const q = fold(document.getElementById('search').value.trim());
     let list = games.filter(g=>{
-      const matchesFilter = currentView === 'kanban' || currentFilter === 'todos' || g.status === currentFilter;
+      const matchesFilter = currentView === 'kanban' || (currentFilter === 'todos' ? (g.status !== 'deseado' || !!document.getElementById('search').value.trim()) : g.status === currentFilter);
       const tagsText = Array.isArray(g.tags) ? fold(g.tags.join(' ')) : '';
       const matchesSearch = !q || fold(g.title).includes(q) || fold(g.console).includes(q) || tagsText.includes(q);
       const matchesTags = activeTagFilters.size === 0 || (Array.isArray(g.tags) && g.tags.some(t=>activeTagFilters.has(t)));
@@ -7145,7 +7230,9 @@ if(window.document.fonts && document.fonts.load){
     }
     if(list.length === 0){
       emptyTitle.textContent = 'Sin resultados';
-      emptySub.textContent = advActiveCount() ? 'Ningún juego cumple todos los filtros avanzados. Quita alguno con las etiquetas de arriba.' : 'Prueba otro filtro o término de búsqueda.';
+      const onlyWish = currentFilter === 'todos' && currentView !== 'kanban' && !document.getElementById('search').value.trim() && games.every(g=>g.status === 'deseado');
+      if(onlyWish){ emptyTitle.textContent = 'Solo tienes juegos deseados'; }
+      emptySub.textContent = onlyWish ? 'Míralos en la pestaña «Deseados», o añade un juego que ya tengas.' : advActiveCount() ? 'Ningún juego cumple todos los filtros avanzados. Quita alguno con las etiquetas de arriba.' : 'Prueba otro filtro o término de búsqueda.';
       emptyState.style.display = 'block';
       grid.style.display = 'none';
       listView.style.display = 'none';
@@ -7198,6 +7285,7 @@ if(window.document.fonts && document.fonts.load){
           </div>
           ${renderCardStars(g.rating)}
           ${renderSubChips(g)}
+          ${renderWishRow(g)}
           ${g.hours ? `<div class="hours-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span class="num">${formatHours(g.hours)}</span> horas jugadas</div>` : ''}
           ${renderTrophyRow(g)}
           ${renderEndingsRow(g)}
@@ -7219,6 +7307,7 @@ if(window.document.fonts && document.fonts.load){
           </div>
         </div>
       `;
+      const haveBtn = card.querySelector('.wish-have'); if(haveBtn) haveBtn.addEventListener('click', ()=>markAsOwned(g.id));
       card.querySelector('.edit-btn').addEventListener('click', ()=>openModal(g));
       card.querySelector('.delete-btn').addEventListener('click', ()=>deleteGame(g.id));
       card.querySelector('.fav-toggle').addEventListener('click', ()=>toggleFavorite(g.id));
@@ -7272,8 +7361,8 @@ if(window.document.fonts && document.fonts.load){
   }
 
   // ---------- kanban board ----------
-  const KANBAN_ORDER = ['backlog', 'jugando', 'completado'];
-  const KANBAN_LABELS = { backlog: 'Backlog', jugando: 'Jugando', completado: 'Completado' };
+  const KANBAN_ORDER = ['deseado', 'backlog', 'jugando', 'completado'];
+  const KANBAN_LABELS = { deseado: 'Deseados', backlog: 'Backlog', jugando: 'Jugando', completado: 'Completado' };
 
   function moveGameToStatus(id, newStatus){
     reorderAndMove(id, newStatus, null);
@@ -7367,6 +7456,7 @@ if(window.document.fonts && document.fonts.load){
             <div class="kanban-card-title">${escapeHtml(g.title)}</div>
             <div class="kanban-card-sub">
               <span class="kanban-card-plat">${escapeHtml(platformShort(g.console))}</span>
+              ${g.status === 'deseado' && (g.seenPrice > 0 || g.targetPrice > 0) ? `<span class="kanban-card-price">${g.seenPrice > 0 ? fmtMoney(g.seenPrice) : fmtMoney(g.targetPrice)}${isDeal(g) ? ' 🔥' : ''}</span>` : ''}
               ${g.favorite ? `<span class="kanban-card-fav"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.4 6.9.7-5.2 4.7 1.5 6.9-6.1-3.6-6.1 3.6 1.5-6.9-5.2-4.7 6.9-.7z"/></svg></span>` : ''}
             </div>
           </div>
@@ -7547,7 +7637,7 @@ if(window.document.fonts && document.fonts.load){
     return s;
   }
   function gamesToCSV(list){
-    const headers = ['Título','Consola','Ownership','Estado','Rating','Horas jugadas','Duración media estimada','Favorito','Fecha inicio','Fecha finalización','Etiquetas','Tiene carátula','Rejugado / NG+','Veces rejugado','Historia','Jugabilidad','Gráficos','Música','Trofeos obtenidos','Trofeos totales','Platino','Finales conseguidos','Finales totales','Review'];
+    const headers = ['Título','Consola','Ownership','Estado','Rating','Horas jugadas','Duración media estimada','Favorito','Fecha inicio','Fecha finalización','Etiquetas','Tiene carátula','Rejugado / NG+','Veces rejugado','Historia','Jugabilidad','Gráficos','Música','Trofeos obtenidos','Trofeos totales','Platino','Finales conseguidos','Finales totales','Review','Precio objetivo','Precio actual'];
     const rows = list.map(g => [
       g.title,
       g.console,
@@ -7572,7 +7662,9 @@ if(window.document.fonts && document.fonts.load){
       g.trophies && g.trophies.platinum ? 'Sí' : 'No',
       (endingsProgress(g.endings) || {done:0}).done,
       (endingsProgress(g.endings) || {total:0}).total,
-      g.review || ''
+      g.review || '',
+      g.targetPrice || '',
+      g.seenPrice || ''
     ].map(csvEscape).join(','));
     return '\uFEFF' + [headers.map(csvEscape).join(','), ...rows].join('\r\n');
   }
@@ -7689,7 +7781,9 @@ if(window.document.fonts && document.fonts.load){
       ownership: ['Físico','Digital','Suscripción'].includes(g.ownership) ? g.ownership : 'Digital',
       review: safeStr(g.review, 5000),
       rating: [0,1,2,3,4,5].includes(Number(g.rating)) ? Number(g.rating) : 0,
-      status: ['completado','jugando','backlog'].includes(g.status) ? g.status : 'backlog',
+      status: ['completado','jugando','backlog','deseado'].includes(g.status) ? g.status : 'backlog',
+      targetPrice: Math.round(safeNum(g.targetPrice, 100000) * 100) / 100,
+      seenPrice: Math.round(safeNum(g.seenPrice, 100000) * 100) / 100,
       hours: safeNum(g.hours, 100000),
       baseHours: (typeof g.baseHours === 'number' && isFinite(g.baseHours) && g.baseHours >= 0) ? Math.min(g.baseHours, 100000) : undefined,
       tags: Array.isArray(g.tags) ? g.tags.filter(t=>typeof t === 'string' && t.trim()).map(t=>t.trim().slice(0,30)).slice(0,30) : [],
@@ -7934,6 +8028,7 @@ if(window.document.fonts && document.fonts.load){
   // ---------- share summary (Web Share API) ----------
   function buildCollectionSummaryText(){
     const savedName = (localStorage.getItem(USERNAME_KEY) || '').trim() || 'Jugador';
+    const games = ownedGames();
     const total = games.length;
     const completados = games.filter(g=>g.status==='completado').length;
     const jugando = games.filter(g=>g.status==='jugando').length;
@@ -8059,7 +8154,7 @@ if(window.document.fonts && document.fonts.load){
     const box = document.getElementById('advChips');
     if(!n){ box.style.display = 'none'; box.innerHTML = ''; return; }
     box.style.display = 'flex';
-    box.innerHTML = `<span>Mostrando <b style="color:var(--text-hi)">${shown}</b> de ${games.length}</span>` +
+    box.innerHTML = `<span>Mostrando <b style="color:var(--text-hi)">${shown}</b> de ${currentFilter === 'deseado' ? wishGames().length : (document.getElementById('search').value.trim() ? games.length : ownedGames().length)}</span>` +
       Object.keys(adv).filter(k=>adv[k] !== '').map(k=>`<button type="button" class="adv-chip" data-k="${k}" title="Quitar este filtro" aria-label="Quitar filtro: ${escapeHtml(ADV_LABELS[k](adv[k]))}">${escapeHtml(ADV_LABELS[k](adv[k]))} <b>✕</b></button>`).join('');
   }
   function syncAdvInputs(){
@@ -8161,7 +8256,7 @@ if(window.document.fonts && document.fonts.load){
   function tierPoolGames(){
     const placed = new Set(TIERS.flatMap(t=>rankings.tiers[t.k]));
     return games
-      .filter(g=>!placed.has(g.id) && (tierPoolMode === 'all' || g.status === 'completado'))
+      .filter(g=>g.status !== 'deseado' && !placed.has(g.id) && (tierPoolMode === 'all' || g.status === 'completado'))
       .sort((a,b)=> (b.rating||0) - (a.rating||0) || a.title.localeCompare(b.title));
   }
   function renderTierTab(){
@@ -8207,7 +8302,7 @@ if(window.document.fonts && document.fonts.load){
   function topCandidates(){
     const cur = new Set(rankings.top[topScope] || []);
     return games
-      .filter(g=>!cur.has(g.id) && (topScope === 'all' || (g.endDate || '').startsWith(topScope)))
+      .filter(g=>g.status !== 'deseado' && !cur.has(g.id) && (topScope === 'all' || (g.endDate || '').startsWith(topScope)))
       .sort((a,b)=> (b.rating||0) - (a.rating||0) || (b.hours||0) - (a.hours||0) || a.title.localeCompare(b.title));
   }
   function renderTopTab(){
