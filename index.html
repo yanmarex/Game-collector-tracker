@@ -637,17 +637,25 @@
     gap:16px;
     animation:pop .2s ease both;
   }
-  .flashcard-close{
+  .close-x.flashcard-close{
     position:absolute;
     top:-14px;
     right:-14px;
-    background:var(--panel);
-    border:1px solid var(--panel-border);
+    background:rgba(20,22,29,.88);
+    color:#F1F2F6;
+    border:1px solid rgba(255,255,255,.25);
     border-radius:50%;
     width:32px;
     height:32px;
     z-index:3;
   }
+  /* los controles flotan sobre el fondo oscuro del visor: deben verse también con el tema claro */
+  .flashcard-controls-secondary .btn-io{
+    background:rgba(20,22,29,.72);
+    color:#F1F2F6;
+    border-color:rgba(255,255,255,.28);
+  }
+  .flashcard-controls-secondary .btn-io:hover{background:rgba(20,22,29,.9);}
   .flashcard{
     width:100%;
     aspect-ratio:5/7;
@@ -2423,6 +2431,7 @@
 
   @media (max-width:640px){
     .hud{grid-template-columns:repeat(2,1fr);}
+    .hud-cell:last-child:nth-child(odd){grid-column:1 / -1;}
     .row2{grid-template-columns:1fr;}
     .toolbar{flex-direction:column;align-items:stretch;}
     .right-controls{justify-content:space-between;}
@@ -4066,7 +4075,7 @@
 
     // finalizados por año / mes
     const MONTH_NAMES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-    const finishedGames = games.filter(g=>/^\d{4}-\d{2}-\d{2}$/.test(g.endDate));
+    const finishedGames = games.filter(g=>g.status === 'completado' && /^\d{4}-\d{2}-\d{2}$/.test(g.endDate));
     const byYear = {};
     finishedGames.forEach(g=>{
       const year = g.endDate.slice(0,4);
@@ -4715,7 +4724,7 @@
 
   // ---------- "Mi año jugón" wrapped image export ----------
   function computeWrappedData(){
-    const finished = games.filter(g=>/^\d{4}-\d{2}-\d{2}$/.test(g.endDate));
+    const finished = games.filter(g=>g.status === 'completado' && /^\d{4}-\d{2}-\d{2}$/.test(g.endDate));
     const byYear = {};
     finished.forEach(g=>{
       const year = g.endDate.slice(0,4);
@@ -6643,7 +6652,12 @@
     renderAll();
     Sound.click();
   });
-  document.getElementById('search').addEventListener('input', renderAll);
+  let searchDebounce = null;
+  document.getElementById('search').addEventListener('input', ()=>{
+    // con colecciones grandes, evita redibujar todo en cada tecla
+    clearTimeout(searchDebounce);
+    searchDebounce = setTimeout(renderAll, games.length > 300 ? 160 : 0);
+  });
   document.getElementById('sortSelect').addEventListener('change', (e)=>{
     currentSort = e.target.value;
     renderAll();
