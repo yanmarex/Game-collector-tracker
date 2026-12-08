@@ -98,7 +98,7 @@ Detalles útiles:
 
 - Los deseados **no aparecen en «Todos»**, pero **sí en los resultados cuando buscas** algo.
 - En Estadísticas verás cuántos deseados tienes, el coste objetivo total y cuáles están en oferta.
-- Los precios se muestran con el símbolo `$`.
+- Elige la **moneda** (`$`, `€`, `£`, `Bs`, `¥`, `R$`, `S/`, `CHF`, `CA$`) con el selector que aparece junto a los precios. Cambia solo el símbolo, no convierte cantidades. Se guarda en el navegador y también va en la copia JSON: al importar en una colección vacía (un dispositivo nuevo) o con «Reemplazar todo», se recupera; al combinar con una colección existente se respeta la que ya tienes.
 
 ---
 

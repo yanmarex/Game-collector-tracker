@@ -98,7 +98,7 @@ Useful details:
 
 - Wishlist games **don't show up in "All"**, but they **do appear in search results** when you type something.
 - In Statistics you'll see how many wishlist games you have, the total target cost and which ones are on sale.
-- Prices are shown with the `$` symbol.
+- Pick the **currency** (`$`, `€`, `£`, `Bs`, `¥`, `R$`, `S/`, `CHF`, `CA$`) with the selector next to the prices. It only changes the symbol and doesn't convert amounts. It's saved in the browser and also included in the JSON backup: importing into an empty collection (a new device) or with "Replace everything" restores it; merging into an existing collection keeps the one you already have.
 
 ---
 
