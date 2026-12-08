@@ -86,6 +86,8 @@ Los botones junto al buscador cambian entre **tarjetas**, **lista compacta** y *
 - Pulsa las etiquetas para filtrar por género; puedes combinar varias.
 - La fila **Sagas** muestra cada saga con `completados/que tienes` (por ejemplo «Zelda · 2/3»); pulsa una para ver solo sus juegos. También puedes pulsar la saga en una tarjeta. La búsqueda encuentra juegos por saga.
 
+**Colecciones grandes:** las vistas de tarjetas y lista dibujan los juegos por trozos de 150 (se cargan más al llegar al final, o con «Mostrar más»), así que siguen fluidas con miles de juegos. «Todos» en la selección en lote carga todo lo seleccionado.
+
 ### Filtros avanzados
 
 El botón **Filtros** permite acotar por **horas** (mínimo y máximo), **rating mínimo**, **año de finalización**, **platino/trofeos** y **finales**. Los filtros activos aparecen como chips que se quitan con un clic.
@@ -229,7 +231,7 @@ Al elegir un archivo, la app **muestra un resumen antes de tocar nada**:
 - Una línea indica el **resultado** («14 juegos (+3)») antes de confirmar.
 - Tras importar aparece **Deshacer**, que restaura juegos, metas, rankings y listas.
 
-Límites de seguridad: 40 MB y 5000 juegos por archivo; el contenido importado se sanea antes de guardarse.
+Límites de seguridad: 150 MB y 5000 juegos por archivo; el contenido importado se sanea antes de guardarse.
 
 ---
 

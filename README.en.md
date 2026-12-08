@@ -86,6 +86,8 @@ The buttons next to the search box switch between **cards**, **compact list** an
 - Click tags to filter by genre; you can combine several.
 - The **Series** row shows each series as `completed/owned` (for example "Zelda · 2/3"); click one to see only its games. You can also click the series on a card. Search finds games by series.
 
+**Large collections:** the cards and list views draw games in chunks of 150 (more load as you reach the end, or with "Show more"), so they stay smooth with thousands of games. "All" in bulk selection loads everything selected.
+
 ### Advanced filters
 
 The **Filters** button lets you narrow by **hours** (minimum and maximum), **minimum rating**, **completion year**, **platinum/trophies** and **endings**. Active filters appear as chips you can remove with one click.
@@ -229,7 +231,7 @@ When you choose a file, the app **shows a summary before touching anything**:
 - A line shows the **result** ("14 games (+3)") before you confirm.
 - After importing, an **Undo** appears, which restores games, goals, rankings and lists.
 
-Safety limits: 40 MB and 5000 games per file; imported content is sanitized before being saved.
+Safety limits: 150 MB and 5000 games per file; imported content is sanitized before being saved.
 
 ---
 
