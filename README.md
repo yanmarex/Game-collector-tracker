@@ -2,6 +2,8 @@
 
 Tu estantería de videojuegos en un solo archivo HTML: registra lo que juegas, lo que terminaste, lo que espera en el backlog y lo que quieres comprar. Sin cuentas, sin servidor y sin enviar tus datos a ningún sitio.
 
+🌐 [English](README.en.md) · **Español**
+
 ## Índice
 
 1. [Primeros pasos](#primeros-pasos)
@@ -16,10 +18,11 @@ Tu estantería de videojuegos en un solo archivo HTML: registra lo que juegas, l
 10. [Listas personalizadas y selección en lote](#listas-personalizadas-y-selección-en-lote)
 11. [Copias de seguridad](#copias-de-seguridad)
 12. [Papelera](#papelera)
-13. [Atajos de teclado](#atajos-de-teclado)
-14. [Privacidad y dónde se guardan los datos](#privacidad-y-dónde-se-guardan-los-datos)
-15. [Despliegue](#despliegue)
-16. [Preguntas frecuentes](#preguntas-frecuentes)
+13. [Idioma](#idioma)
+14. [Atajos de teclado](#atajos-de-teclado)
+15. [Privacidad y dónde se guardan los datos](#privacidad-y-dónde-se-guardan-los-datos)
+16. [Despliegue](#despliegue)
+17. [Preguntas frecuentes](#preguntas-frecuentes)
 
 ---
 
@@ -213,6 +216,14 @@ Límites de seguridad: 40 MB y 5000 juegos por archivo; el contenido importado s
 ## Papelera
 
 Los juegos eliminados van a la **papelera** (icono de cubo) y se conservan **30 días**. Desde ahí puedes restaurarlos o vaciarla. Al borrar uno se ofrece también «Deshacer».
+
+---
+
+## Idioma
+
+La app está disponible en **español** e **inglés**. Al abrirla por primera vez usa el idioma de tu navegador (español si es español; en cualquier otro caso, inglés). Cambia en cualquier momento con el botón **ES/EN** de la esquina superior derecha: la página se recarga y la elección se recuerda. Tus datos no se traducen: títulos, etiquetas, reviews y listas se quedan como los escribiste.
+
+Para compartir un enlace en un idioma concreto, añade `?lang=en` o `?lang=es` a la dirección (por ejemplo, `https://tu-sitio/index.html?lang=en`).
 
 ---
 
