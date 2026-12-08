@@ -54,11 +54,16 @@ Click **+ New game** (`N`). Only the **title** is required; everything else is o
 | **Estimated average length** | Filled in automatically when you pick a RAWG suggestion; it feeds the "What to play?" suggestion. |
 | **Status** | Completed, Playing, Backlog or Wishlist. |
 | **Dates** | Start and end. When you mark a game as completed, the end date is filled with today. |
+| **Edition and series** | Mark whether it's a **collector's edition**, has **DLC** or is **sealed**, and type the **series** it belongs to (series you already use are suggested). Ignores case and accents: "zelda" and "Zelda" are the same series. |
 | **Replayability (NG+)** | Mark whether you replayed it and how many times. |
 | **Tags and lists** | Genres, free-form tags and your own lists. |
 | **Trophies** | Earned / total, and platinum. |
 | **Endings** | How many endings the game has and which ones you got (with date, note and whether it was in NG+). |
 | **Review** | Free text. |
+
+### Duplicate warning
+
+While you type the title, the app warns you if you already own (or already want) a game with the **same title and console**. When saving a new one it asks for confirmation; the same game on another console doesn't count as a duplicate.
 
 ### The game card
 
@@ -78,6 +83,7 @@ The buttons next to the search box switch between **cards**, **compact list** an
 - Sort by recently added, name, rating, hours or **personal priority** ("what I play next").
 - The **All / Completed / Playing / Backlog / Wishlist** tabs and the **Favorites** filter narrow the list.
 - Click tags to filter by genre; you can combine several.
+- The **Series** row shows each series as `completed/owned` (for example "Zelda · 2/3"); click one to see only its games. You can also click the series on a card. Search finds games by series.
 
 ### Advanced filters
 
@@ -121,6 +127,7 @@ Sessions feed the activity calendar, streaks, the hours-per-month chart and the 
 - **Summary:** total hours, average per game, completed and average rating.
 - **Activity calendar:** a year of sessions, "contributions" style, with current streak, best streak, days played and your best day. Click a day to see what you played.
 - **Hours per month:** bars for the last 12 months, with the total, the average and the most active month. It only counts hours from **dated sessions**.
+- **Series and editions:** how many collector's editions, sealed games and games with DLC you have, and the progress of each series (completed / owned, plus wishlisted). Click a series to filter it.
 - **Wishlist:** count, target cost and sales.
 - Completion rate, most-played game, completed by console, average completion time, endings, trophies and rating by category.
 - **Your gaming year:** a summary of the year with the most games finished, downloadable as an image to share.
@@ -193,7 +200,7 @@ Your data lives in the browser, so **make backups**. The app reminds you: after 
 |---|---|
 | **JSON** | Downloads a full backup (games, covers, goals, lists and rankings). This is the format for importing again. |
 | **Share backup** | Opens the mobile share menu (Drive, WhatsApp, email…). Only appears in browsers that support it. |
-| **CSV** | To open in Excel or Google Sheets. Protected against formula injection. |
+| **CSV** | To open in Excel or Google Sheets (includes series, collector's edition, DLC and sealed). Protected against formula injection. |
 | **Auto** | Automatic backup to a file on your computer every time you change something. Only on compatible desktop browsers (Chrome, Edge); elsewhere the button doesn't appear. |
 | **Import** | Loads a JSON backup (see below). |
 

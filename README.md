@@ -54,11 +54,16 @@ Pulsa **+ Nuevo juego** (`N`). Solo el **título** es obligatorio; el resto es o
 | **Duración media estimada** | Se rellena sola al elegir una sugerencia de RAWG; alimenta la sugerencia de «¿Qué juego?». |
 | **Estado** | Completado, Jugando, Backlog o Deseado. |
 | **Fechas** | Inicio y fin. Al marcar un juego como completado, la fecha de fin se rellena con hoy. |
+| **Edición y saga** | Marca si es **edición coleccionista**, si tiene **DLC** o si está **sellado**, y escribe la **saga** a la que pertenece (se sugieren las que ya usas). Ignora mayúsculas y tildes: «zelda» y «Zelda» son la misma saga. |
 | **Rejugabilidad (NG+)** | Marca si lo rejugaste y cuántas veces. |
 | **Etiquetas y listas** | Géneros, tags libres y listas propias. |
 | **Trofeos** | Obtenidos / totales y platino. |
 | **Finales** | Cuántos finales tiene el juego y cuáles conseguiste (con fecha, nota y si fue en NG+). |
 | **Review** | Texto libre. |
+
+### Aviso de duplicados
+
+Mientras escribes el título, la app avisa si ya tienes (o ya deseas) un juego con el **mismo título y consola**. Al guardar uno nuevo te pide confirmación; el mismo juego en otra consola no cuenta como duplicado.
 
 ### La ficha del juego
 
@@ -78,6 +83,7 @@ Los botones junto al buscador cambian entre **tarjetas**, **lista compacta** y *
 - Ordena por recién añadidos, nombre, rating, horas o **prioridad personal** («el siguiente que juego»).
 - Las pestañas **Todos / Completados / Jugando / Backlog / Deseados** y el filtro **Favoritos** acotan la lista.
 - Pulsa las etiquetas para filtrar por género; puedes combinar varias.
+- La fila **Sagas** muestra cada saga con `completados/que tienes` (por ejemplo «Zelda · 2/3»); pulsa una para ver solo sus juegos. También puedes pulsar la saga en una tarjeta. La búsqueda encuentra juegos por saga.
 
 ### Filtros avanzados
 
@@ -121,6 +127,7 @@ Botón **Estadísticas**.
 - **Resumen:** horas totales, promedio por juego, completados y rating medio.
 - **Calendario de actividad:** un año de sesiones al estilo de «contribuciones», con racha actual, mejor racha, días jugados y tu mejor día. Pulsa un día para ver qué jugaste.
 - **Horas por mes:** barras de los últimos 12 meses, con el total, la media y el mes más activo. Solo cuenta horas de **sesiones con fecha**.
+- **Sagas y ediciones:** cuántas ediciones coleccionista, sellados y juegos con DLC tienes, y el progreso de cada saga (completados / que tienes, más los deseados). Pulsa una saga para filtrarla.
 - **Lista de deseados:** cantidad, coste objetivo y ofertas.
 - Tasa de finalización, juego con más horas, completados por consola, tiempo medio de finalización, finales, trofeos y rating por categoría.
 - **Tu año jugón:** resumen del año con más juegos terminados, descargable como imagen para compartir.
@@ -193,7 +200,7 @@ Tus datos viven en el navegador, así que **haz copias**. La app te lo recuerda:
 |---|---|
 | **JSON** | Descarga una copia completa (juegos, carátulas, metas, listas y rankings). Es el formato para volver a importar. |
 | **Compartir copia** | Abre el menú de compartir del móvil (Drive, WhatsApp, correo…). Solo aparece en navegadores que lo permiten. |
-| **CSV** | Para abrirlo en Excel o Google Sheets. Tiene protección contra inyección de fórmulas. |
+| **CSV** | Para abrirlo en Excel o Google Sheets (incluye saga, edición coleccionista, DLC y sellado). Tiene protección contra inyección de fórmulas. |
 | **Auto** | Copia automática a un archivo de tu ordenador, cada vez que cambias algo. Solo en navegadores de escritorio compatibles (Chrome, Edge); en el resto el botón no aparece. |
 | **Importar** | Carga una copia JSON (ver abajo). |
 
