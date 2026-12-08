@@ -15,6 +15,7 @@ Tu estantería de videojuegos en un solo archivo HTML: registra lo que juegas, l
 7. [Metas y logros](#metas-y-logros)
 8. [Rankings: tier list y top personal](#rankings-tier-list-y-top-personal)
 9. [¿Qué juego del backlog? y retos](#qué-juego-del-backlog-y-retos)
+   - [Perfil público](#perfil-público-de-solo-lectura)
 10. [Listas personalizadas y selección en lote](#listas-personalizadas-y-selección-en-lote)
 11. [Copias de seguridad](#copias-de-seguridad)
 12. [Papelera](#papelera)
@@ -182,6 +183,18 @@ Elige cuánto tiempo tienes (**30 min, 1 hora, 2-3 horas, toda la tarde**) y la 
 ### Tarjeta de reto
 
 Elige hasta 5 juegos de tu backlog, escribe un mensaje y genera una **imagen** para retar a un amigo a completarlos.
+
+### Perfil público de solo lectura
+
+El botón **Perfil** genera una versión de tu colección para enseñarla a amigos. **Nunca incluye** reseñas, precios, notas, sesiones, fechas ni listas personales.
+
+1. Escribe el **nombre** que aparecerá (por defecto, el de tu backlog).
+2. Elige qué juegos incluir (**Completados, Jugando, Backlog**, y opcionalmente **Deseados**, solo con el título) y qué datos mostrar (**valoración, horas, platinos, sagas**). Tu selección se recuerda.
+3. Descarga:
+   - **Página (HTML):** un único archivo de solo lectura, con carátulas en miniatura, filtros por estado y buscador. Puedes enviarlo o subirlo a cualquier hosting; se adapta al tema claro/oscuro del visitante.
+   - **Imagen (PNG):** una cuadrícula de hasta 45 carátulas con tus números, ideal para redes o mensajería. En el móvil se abre el menú de compartir.
+
+La página es una **foto del momento**: no se actualiza sola. Genera una nueva cuando quieras refrescarla.
 
 ---
 

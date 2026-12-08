@@ -15,6 +15,7 @@ Your video game shelf in a single HTML file: track what you're playing, what you
 7. [Goals and achievements](#goals-and-achievements)
 8. [Rankings: tier list and personal top](#rankings-tier-list-and-personal-top)
 9. [What to play? and challenges](#what-to-play-and-challenges)
+   - [Public profile](#read-only-public-profile)
 10. [Custom lists and bulk selection](#custom-lists-and-bulk-selection)
 11. [Backups](#backups)
 12. [Trash](#trash)
@@ -182,6 +183,18 @@ Choose how much time you have (**30 min, 1 hour, 2-3 hours, all afternoon**) and
 ### Challenge card
 
 Pick up to 5 games from your backlog, write a message and generate an **image** to challenge a friend to complete them.
+
+### Read-only public profile
+
+The **Profile** button creates a version of your collection to show your friends. It **never includes** reviews, prices, notes, sessions, dates or your personal lists.
+
+1. Type the **name** to display (by default, the one from your backlog title).
+2. Choose which games to include (**Completed, Playing, Backlog**, and optionally **Wishlist**, title only) and which data to show (**rating, hours, platinums, series**). Your selection is remembered.
+3. Download:
+   - **Page (HTML):** a single read-only file with thumbnail covers, status filters and a search box. You can send it or upload it to any hosting; it follows the visitor's light/dark theme.
+   - **Image (PNG):** a grid of up to 45 covers with your numbers, great for social media or messaging. On mobile it opens the share menu.
+
+The page is a **snapshot**: it doesn't update by itself. Generate a new one whenever you want to refresh it.
 
 ---
 
