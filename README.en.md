@@ -87,7 +87,7 @@ Without opening the form, on cards and in the list view you can:
 - **Change the status:** click the status label and pick one. Moving to *Completed* fills the end date with today; leaving *Wishlist* clears its prices.
 - **Add hours:** the **＋ h** button adds a session for today (+0.5, +1, +2 or any amount you type, up to 24). If the game was in the backlog it moves to *Playing*.
 
-Every change shows a notice with **Undo**.
+Every change shows a notice with **Undo**. On the **board** you can also rate and add hours from the card itself (change the status by dragging).
 
 ### Search and sort
 
@@ -248,11 +248,15 @@ Safety limits: 150 MB and 5000 games per file; imported content is sanitized bef
 
 ## Undo and redo
 
-The **↶ / ↷** buttons in the toolbar (or `Ctrl`+`Z` and `Ctrl`+`Shift`+`Z`; `⌘` on Mac) undo and redo the last **30 changes**: form edits, quick edits, favorites, sessions and timer, and board moves. The button tells you which change it will undo.
+The **↶ / ↷** buttons in the toolbar (or `Ctrl`+`Z` and `Ctrl`+`Shift`+`Z`; `⌘` on Mac) undo and redo the last **30 changes**. The button tells you which change it will undo.
 
+They cover: additions and form edits, quick edits, favorites, sessions and timer, board moves, **deletions** (they come back in place, with their cover), **bulk actions** and **"I got it!"**.
+
+- **The history survives reloading the page**, so you can close the app and keep undoing. It's only saved when it's small (up to about 400 KB); a huge change, like deleting thousands of games at once, can be undone during that session but not after a reload.
+- The **Undo** notices that appear after each action still work; if you made another change in the meantime, use ↶.
 - The shortcuts don't act while you're typing in a field or a dialog is open.
-- Deleting, importing and bulk actions keep their own **Undo** notice at the time.
-- Importing, replacing or resetting the collection clears the history. Reloading the page also clears it.
+- Importing, replacing or resetting the collection clears the history.
+- Emptying the trash or deleting from it is permanent and can't be undone.
 
 ---
 

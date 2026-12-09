@@ -87,7 +87,7 @@ Sin abrir el formulario, en las tarjetas y en la vista de lista puedes:
 - **Cambiar el estado:** pulsa la etiqueta de estado y elige uno. Al pasar a *Completado* se rellena la fecha de fin con hoy; al salir de *Deseado* se borran sus precios.
 - **Sumar horas:** el botón **＋ h** añade una sesión de hoy (+0,5, +1, +2 o las horas que escribas, hasta 24). Si el juego estaba en backlog pasa a *Jugando*.
 
-Cada cambio muestra un aviso con **Deshacer**.
+Cada cambio muestra un aviso con **Deshacer**. En el **tablero** también puedes puntuar y sumar horas desde la propia tarjeta (el estado se cambia arrastrando).
 
 ### Buscar y ordenar
 
@@ -248,11 +248,15 @@ Límites de seguridad: 150 MB y 5000 juegos por archivo; el contenido importado 
 
 ## Deshacer y rehacer
 
-Los botones **↶ / ↷** de la barra (o `Ctrl`+`Z` y `Ctrl`+`Shift`+`Z`; en Mac, `⌘`) deshacen y rehacen los últimos **30 cambios**: ediciones del formulario, edición rápida, favoritos, sesiones y temporizador, y movimientos en el tablero. El botón indica qué cambio deshará.
+Los botones **↶ / ↷** de la barra (o `Ctrl`+`Z` y `Ctrl`+`Shift`+`Z`; en Mac, `⌘`) deshacen y rehacen los últimos **30 cambios**. El botón indica qué cambio deshará.
 
+Cubren: altas y ediciones del formulario, edición rápida, favoritos, sesiones y temporizador, movimientos del tablero, **borrados** (vuelven a su sitio, con carátula), **acciones en lote** y **«¡Ya lo tengo!»**.
+
+- **El historial sobrevive a recargar la página**, así que puedes cerrar y seguir deshaciendo. Solo se guarda si es pequeño (hasta unos 400 KB); un cambio enorme, como borrar miles de juegos de golpe, se puede deshacer en esa sesión pero no después de recargar.
+- Los avisos «Deshacer» que salen tras cada acción siguen funcionando; si hiciste otro cambio mientras tanto, usa ↶.
 - Los atajos no actúan mientras escribes en un campo o hay una ventana abierta.
-- Borrar, importar y las acciones en lote siguen teniendo su propio aviso **Deshacer** en el momento.
-- Importar, reemplazar o reiniciar la colección vacía el historial. Al recargar la página también se pierde.
+- Importar, reemplazar o reiniciar la colección vacía el historial.
+- Vaciar la papelera o borrar de ella es definitivo y no se puede deshacer.
 
 ---
 
