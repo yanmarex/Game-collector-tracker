@@ -175,6 +175,8 @@ Cada meta muestra su progreso, cuánto falta y los días que quedan. **Se reinic
 
 31 logros desbloqueables («Primer cartucho», «Platino», «Backlog cero», «Constante»…) con barra de progreso hacia los que te faltan.
 
+**Compartir un logro:** al desbloquear uno, el aviso trae un botón **Compartir** que genera una tarjeta PNG (icono, nombre, descripción, tu progreso `n / 31` y tu nombre). También puedes pulsar 📤 en cualquier logro desbloqueado de la ventana de logros. En el móvil abre el menú de compartir; en el escritorio descarga la imagen.
+
 ---
 
 ## Rankings: tier list y top personal

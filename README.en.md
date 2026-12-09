@@ -175,6 +175,8 @@ Each goal shows its progress, how much is left and the days remaining. They **re
 
 31 unlockable achievements ("First Cartridge", "Platinum", "Backlog Zero", "Consistent"…) with a progress bar toward the ones you're missing.
 
+**Sharing an achievement:** when you unlock one, the notice has a **Share** button that creates a PNG card (icon, name, description, your `n / 31` progress and your name). You can also click 📤 on any unlocked achievement in the achievements window. On mobile it opens the share menu; on desktop it downloads the image.
+
 ---
 
 ## Rankings: tier list and personal top
