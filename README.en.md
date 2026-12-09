@@ -18,6 +18,7 @@ Your video game shelf in a single HTML file: track what you're playing, what you
    - [Public profile](#read-only-public-profile)
 10. [Custom lists and bulk selection](#custom-lists-and-bulk-selection)
 11. [Backups](#backups)
+    - [Undo and redo](#undo-and-redo)
 12. [Trash](#trash)
 13. [Language](#language)
 14. [Keyboard shortcuts](#keyboard-shortcuts)
@@ -77,6 +78,16 @@ The **View** button opens a card-style sheet with the cover, status and key data
 ### Three views
 
 The buttons next to the search box switch between **cards**, **compact list** and **board (kanban)**. The board has one column per status, and you can **drag** games between columns to change their status or reorder them (there are also arrows to do it by keyboard or on mobile). The order inside "Backlog" is your personal priority.
+
+### Quick edit
+
+Without opening the form, on cards and in the list view you can:
+
+- **Change the rating:** click a star (click the same one again to clear it).
+- **Change the status:** click the status label and pick one. Moving to *Completed* fills the end date with today; leaving *Wishlist* clears its prices.
+- **Add hours:** the **＋ h** button adds a session for today (+0.5, +1, +2 or any amount you type, up to 24). If the game was in the backlog it moves to *Playing*.
+
+Every change shows a notice with **Undo**.
 
 ### Search and sort
 
@@ -235,6 +246,16 @@ Safety limits: 150 MB and 5000 games per file; imported content is sanitized bef
 
 ---
 
+## Undo and redo
+
+The **↶ / ↷** buttons in the toolbar (or `Ctrl`+`Z` and `Ctrl`+`Shift`+`Z`; `⌘` on Mac) undo and redo the last **30 changes**: form edits, quick edits, favorites, sessions and timer, and board moves. The button tells you which change it will undo.
+
+- The shortcuts don't act while you're typing in a field or a dialog is open.
+- Deleting, importing and bulk actions keep their own **Undo** notice at the time.
+- Importing, replacing or resetting the collection clears the history. Reloading the page also clears it.
+
+---
+
 ## Trash
 
 Deleted games go to the **trash** (bucket icon) and are kept for **30 days**. From there you can restore them or empty it. Deleting one also offers "Undo".
@@ -257,6 +278,7 @@ To share a link in a specific language, add `?lang=en` or `?lang=es` to the addr
 | `/` | Search your collection |
 | `T` | Start or stop the timer |
 | `S` | Toggle bulk selection |
+| `Ctrl`+`Z` / `Ctrl`+`Shift`+`Z` | Undo / redo |
 | `?` | Show the shortcuts help |
 | `Esc` | Close dialog / exit selection |
 

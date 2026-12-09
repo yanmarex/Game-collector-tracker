@@ -18,6 +18,7 @@ Tu estantería de videojuegos en un solo archivo HTML: registra lo que juegas, l
    - [Perfil público](#perfil-público-de-solo-lectura)
 10. [Listas personalizadas y selección en lote](#listas-personalizadas-y-selección-en-lote)
 11. [Copias de seguridad](#copias-de-seguridad)
+    - [Deshacer y rehacer](#deshacer-y-rehacer)
 12. [Papelera](#papelera)
 13. [Idioma](#idioma)
 14. [Atajos de teclado](#atajos-de-teclado)
@@ -77,6 +78,16 @@ El botón **Ver** abre una ficha tipo carta con la carátula, el estado y los da
 ### Tres vistas
 
 Los botones junto al buscador cambian entre **tarjetas**, **lista compacta** y **tablero (kanban)**. El tablero tiene una columna por estado y puedes **arrastrar** los juegos entre columnas para cambiar su estado o reordenarlos (también hay flechas para hacerlo con teclado o en móvil). El orden dentro de «Backlog» es tu prioridad personal.
+
+### Edición rápida
+
+Sin abrir el formulario, en las tarjetas y en la vista de lista puedes:
+
+- **Cambiar el rating:** pulsa una estrella (pulsa la misma otra vez para quitarlo).
+- **Cambiar el estado:** pulsa la etiqueta de estado y elige uno. Al pasar a *Completado* se rellena la fecha de fin con hoy; al salir de *Deseado* se borran sus precios.
+- **Sumar horas:** el botón **＋ h** añade una sesión de hoy (+0,5, +1, +2 o las horas que escribas, hasta 24). Si el juego estaba en backlog pasa a *Jugando*.
+
+Cada cambio muestra un aviso con **Deshacer**.
 
 ### Buscar y ordenar
 
@@ -235,6 +246,16 @@ Límites de seguridad: 150 MB y 5000 juegos por archivo; el contenido importado 
 
 ---
 
+## Deshacer y rehacer
+
+Los botones **↶ / ↷** de la barra (o `Ctrl`+`Z` y `Ctrl`+`Shift`+`Z`; en Mac, `⌘`) deshacen y rehacen los últimos **30 cambios**: ediciones del formulario, edición rápida, favoritos, sesiones y temporizador, y movimientos en el tablero. El botón indica qué cambio deshará.
+
+- Los atajos no actúan mientras escribes en un campo o hay una ventana abierta.
+- Borrar, importar y las acciones en lote siguen teniendo su propio aviso **Deshacer** en el momento.
+- Importar, reemplazar o reiniciar la colección vacía el historial. Al recargar la página también se pierde.
+
+---
+
 ## Papelera
 
 Los juegos eliminados van a la **papelera** (icono de cubo) y se conservan **30 días**. Desde ahí puedes restaurarlos o vaciarla. Al borrar uno se ofrece también «Deshacer».
@@ -257,6 +278,7 @@ Para compartir un enlace en un idioma concreto, añade `?lang=en` o `?lang=es` a
 | `/` | Buscar en tu colección |
 | `T` | Iniciar o detener el temporizador |
 | `S` | Alternar selección en lote |
+| `Ctrl`+`Z` / `Ctrl`+`Shift`+`Z` | Deshacer / rehacer |
 | `?` | Mostrar la ayuda de atajos |
 | `Esc` | Cerrar ventana / salir de la selección |
 
