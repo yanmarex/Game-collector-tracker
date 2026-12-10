@@ -285,6 +285,11 @@ Para compartir un enlace en un idioma concreto, añade `?lang=en` o `?lang=es` a
 | `T` | Iniciar o detener el temporizador |
 | `S` | Alternar selección en lote |
 | `Ctrl`+`Z` / `Ctrl`+`Shift`+`Z` | Deshacer / rehacer |
+| `←` `↑` `↓` `→` `Inicio` `Fin` | En tarjetas y lista: moverse entre juegos (se cargan más al llegar al final) |
+| `Enter` | En tarjetas y lista: abrir la ficha del juego enfocado |
+| `1`–`5` / `0` | En tarjetas y lista: puntuar el juego enfocado / quitar la nota |
+| `C` / `H` | En tarjetas y lista: menú de cambiar estado / sumar horas (flechas y `Enter` para elegir, `Esc` para cerrar) |
+| `E` / `F` / `Supr` | En tarjetas y lista: editar / favorito / eliminar (con «Deshacer») |
 | `←` `↑` `↓` `→` | En el tablero: moverse entre tarjetas (`Enter` abre la tarjeta) |
 | `Alt`+`←` `↑` `↓` `→` | En el tablero: cambiar de columna (←/→) o de prioridad (↑/↓) la tarjeta enfocada. Un lector de pantalla anuncia la nueva columna y posición |
 | `?` | Mostrar la ayuda de atajos |

@@ -285,6 +285,11 @@ To share a link in a specific language, add `?lang=en` or `?lang=es` to the addr
 | `T` | Start or stop the timer |
 | `S` | Toggle bulk selection |
 | `Ctrl`+`Z` / `Ctrl`+`Shift`+`Z` | Undo / redo |
+| `←` `↑` `↓` `→` `Home` `End` | In cards and list: move between games (more load when you reach the end) |
+| `Enter` | In cards and list: open the focused game's sheet |
+| `1`–`5` / `0` | In cards and list: rate the focused game / clear the rating |
+| `C` / `H` | In cards and list: change-status / add-hours menu (arrows and `Enter` to choose, `Esc` to close) |
+| `E` / `F` / `Del` | In cards and list: edit / favorite / delete (with "Undo") |
 | `←` `↑` `↓` `→` | On the board: move between cards (`Enter` opens the card) |
 | `Alt`+`←` `↑` `↓` `→` | On the board: move the focused card to another column (←/→) or change its priority (↑/↓). A screen reader announces the new column and position |
 | `?` | Show the shortcuts help |
