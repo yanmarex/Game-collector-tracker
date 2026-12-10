@@ -285,6 +285,8 @@ Para compartir un enlace en un idioma concreto, añade `?lang=en` o `?lang=es` a
 | `T` | Iniciar o detener el temporizador |
 | `S` | Alternar selección en lote |
 | `Ctrl`+`Z` / `Ctrl`+`Shift`+`Z` | Deshacer / rehacer |
+| `←` `↑` `↓` `→` | En el tablero: moverse entre tarjetas (`Enter` abre la tarjeta) |
+| `Alt`+`←` `↑` `↓` `→` | En el tablero: cambiar de columna (←/→) o de prioridad (↑/↓) la tarjeta enfocada. Un lector de pantalla anuncia la nueva columna y posición |
 | `?` | Mostrar la ayuda de atajos |
 | `Esc` | Cerrar ventana / salir de la selección |
 
