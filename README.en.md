@@ -97,7 +97,7 @@ Every change shows a notice with **Undo**. On the **board** you can also rate an
 - Click tags to filter by genre; you can combine several.
 - The **Series** row shows each series as `completed/owned` (for example "Zelda · 2/3"); click one to see only its games. You can also click the series on a card. Search finds games by series.
 
-**Large collections:** the cards and list views draw games in chunks of 150 (more load as you reach the end, or with "Show more"), so they stay smooth with thousands of games. "All" in bulk selection loads everything selected.
+**Large collections:** the cards and list views draw games in chunks of 150 and each board column in chunks of 60 (more load as you reach the end, or with "Show more"), so they stay smooth with thousands of games. "All" in bulk selection loads everything selected.
 
 ### Advanced filters
 

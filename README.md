@@ -97,7 +97,7 @@ Cada cambio muestra un aviso con **Deshacer**. En el **tablero** también puedes
 - Pulsa las etiquetas para filtrar por género; puedes combinar varias.
 - La fila **Sagas** muestra cada saga con `completados/que tienes` (por ejemplo «Zelda · 2/3»); pulsa una para ver solo sus juegos. También puedes pulsar la saga en una tarjeta. La búsqueda encuentra juegos por saga.
 
-**Colecciones grandes:** las vistas de tarjetas y lista dibujan los juegos por trozos de 150 (se cargan más al llegar al final, o con «Mostrar más»), así que siguen fluidas con miles de juegos. «Todos» en la selección en lote carga todo lo seleccionado.
+**Colecciones grandes:** las vistas de tarjetas y lista dibujan los juegos por trozos de 150 y cada columna del tablero por trozos de 60 (se cargan más al llegar al final, o con «Mostrar más»), así que siguen fluidas con miles de juegos. «Todos» en la selección en lote carga todo lo seleccionado.
 
 ### Filtros avanzados
 
