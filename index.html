@@ -10144,6 +10144,39 @@ ${cards}
     const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
     const focusables = panel => [...panel.querySelectorAll(FOCUSABLE)].filter(el=>el.getClientRects().length > 0);
     const lastFocus = new Map();
+    // Recuerda quién abrió el diálogo. Si al cerrarlo ese elemento se ha redibujado (guardar, borrar, cambiar de
+    // vista…), se busca su equivalente: el mismo botón dentro del mismo juego, o el propio juego.
+    function describeOpener(el){
+      if(!el || el === document.body || !el.closest) return null;
+      const item = el.closest('[data-id]');
+      let sel = null;
+      if(item && item !== el){
+        if(el.dataset && el.dataset.quick) sel = `[data-quick="${el.dataset.quick}"]`;
+        else if(el.classList && el.classList.length) sel = '.' + [...el.classList].filter(c=>/^[\w-]+$/.test(c)).join('.');
+      }
+      return { el, id: item ? item.dataset.id : null, sel };
+    }
+    function resolveOpener(d){
+      if(!d) return null;
+      if(d.el && document.contains(d.el) && d.el.getClientRects().length > 0) return d.el;
+      if(!d.id) return null;
+      const items = [...document.querySelectorAll('#grid > [data-id], #listView > [data-id], #kanbanView .kanban-card[data-id]')].filter(x=>x.dataset.id === d.id && x.getClientRects().length > 0);
+      const item = items[0];
+      if(!item) return null;
+      if(d.sel){ try{ const inner = item.querySelector(d.sel); if(inner && inner.getClientRects().length > 0) return inner; }catch(e){} }
+      return item;
+    }
+    function restoreFocus(d){
+      const go = ()=>{
+        const open = document.querySelector('.overlay.open');
+        if(open && !d) return true;
+        const el = resolveOpener(d);
+        if(el && el.focus && !(open && !open.contains(el))){ el.focus(); return true; }
+        return false;
+      };
+      if(!d) return;
+      if(!go()) setTimeout(go, 120);
+    }
     document.querySelectorAll('.overlay').forEach(ov=>{
       const panel = ov.querySelector('.panel') || ov.firstElementChild;
       if(!panel) return;
@@ -10154,16 +10187,16 @@ ${cards}
       if(h){ if(!h.id) h.id = (ov.id || 'dlg') + 'Title'; panel.setAttribute('aria-labelledby', h.id); }
       new MutationObserver(()=>{
         if(ov.classList.contains('open')){
-          lastFocus.set(ov, document.activeElement);
+          // si se abre desde otro diálogo (p. ej. «Editar» en la ficha), se hereda el opener de aquel
+          const ae = document.activeElement, from = ae && ae.closest ? ae.closest('.overlay') : null;
+          lastFocus.set(ov, from && from !== ov && lastFocus.has(from) ? lastFocus.get(from) : describeOpener(ae));
           setTimeout(()=>{
             if(panel.contains(document.activeElement)) return;
             const f = focusables(panel).find(el=>!el.classList.contains('close-x')) || focusables(panel)[0];
             (f || panel).focus();
           }, 80);
         } else {
-          const el = lastFocus.get(ov);
-          lastFocus.delete(ov);
-          if(el && el !== document.body && document.contains(el) && el.focus) el.focus();
+          restoreFocus(lastFocus.get(ov));
         }
       }).observe(ov, { attributes: true, attributeFilter: ['class'] });
     });

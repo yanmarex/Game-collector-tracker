@@ -295,7 +295,7 @@ Para compartir un enlace en un idioma concreto, añade `?lang=en` o `?lang=es` a
 | `?` | Mostrar la ayuda de atajos |
 | `Esc` | Cerrar ventana / salir de la selección |
 
-Todas las ventanas son accesibles con teclado: el foco queda atrapado dentro mientras están abiertas y se cierran con `Esc`.
+Todas las ventanas son accesibles con teclado: el foco queda atrapado dentro mientras están abiertas y se cierran con `Esc`. Al cerrarlas, el foco vuelve al juego (o botón) desde el que las abriste, aunque la lista se haya redibujado al guardar.
 
 ---
 

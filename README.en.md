@@ -295,7 +295,7 @@ To share a link in a specific language, add `?lang=en` or `?lang=es` to the addr
 | `?` | Show the shortcuts help |
 | `Esc` | Close dialog / exit selection |
 
-All dialogs are keyboard accessible: focus stays trapped inside while they're open, and they close with `Esc`.
+All dialogs are keyboard accessible: focus stays trapped inside while they're open, and they close with `Esc`. When they close, focus returns to the game (or button) you opened them from, even if the list was redrawn after saving.
 
 ---
 
