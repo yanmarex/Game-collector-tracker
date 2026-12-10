@@ -112,7 +112,10 @@ Para los juegos que **aún no tienes**. No cuentan en tu total, estadísticas, l
 1. Crea un juego y elige el estado **Deseado**.
 2. Aparecen dos campos: **precio objetivo** (lo máximo que pagarías) y **precio actual** (el último que viste).
 3. Si el precio actual es igual o menor que el objetivo, la tarjeta muestra **¡En oferta!** (y 🔥 en el tablero).
-4. Cuando lo compres, pulsa **¡Ya lo tengo!**: pasa al backlog (con opción de deshacer).
+4. **Historial de precios:** cada vez que cambias el precio actual se guarda con su fecha (un solo registro por día; si lo corriges el mismo día, se sustituye). En la tarjeta verás **▼/▲ %** frente al registro anterior y la etiqueta **Mínimo** cuando es el precio más bajo que has visto. Al guardar un precio que alcanza tu objetivo o un nuevo mínimo, aparece un aviso.
+5. Para anotar un precio sin abrir el formulario, usa el botón **💲** de la tarjeta (o `P` con la tarjeta enfocada). El formulario de edición muestra la lista y una gráfica del historial, con ✓ en los precios que alcanzan tu objetivo, y cada registro se puede quitar con ×.
+6. El historial va dentro de la copia JSON. Al pasar el juego a tu colección («¡Ya lo tengo!») se borra, igual que los precios.
+7. Cuando lo compres, pulsa **¡Ya lo tengo!**: pasa al backlog (con opción de deshacer).
 
 Detalles útiles:
 

@@ -112,7 +112,10 @@ For games you **don't own yet**. They don't count towards your total, statistics
 1. Create a game and choose the **Wishlist** status.
 2. Two fields appear: **target price** (the most you'd pay) and **current price** (the last one you saw).
 3. If the current price is equal to or lower than the target, the card shows **On sale!** (and 🔥 on the board).
-4. When you buy it, click **I got it!**: it moves to your backlog (with an undo option).
+4. **Price history:** every time you change the current price it is saved with its date (one entry per day; correcting it the same day replaces it). The card shows **▼/▲ %** versus the previous entry and a **Lowest** tag when it's the lowest price you've seen. Saving a price that reaches your target, or a new lowest, shows a notice.
+5. To log a price without opening the form, use the **💲** button on the card (or `P` with the card focused). The edit form shows the list and a chart of the history, with ✓ on prices that reach your target, and each entry can be removed with ×.
+6. The history is included in the JSON backup. Moving the game to your collection ("I got it!") clears it, like the prices.
+7. When you buy it, click **I got it!**: it moves to your backlog (with an undo option).
 
 Useful details:
 
