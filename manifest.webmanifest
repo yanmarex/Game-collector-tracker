@@ -2,6 +2,7 @@
   "name": "Video Game Collector Tracker",
   "short_name": "Game Tracker",
   "description": "Tu colección y backlog de videojuegos, sin cuentas y sin conexión.",
+  "id": "video-game-collector-tracker",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
