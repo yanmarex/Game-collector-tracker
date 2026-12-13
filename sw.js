@@ -1,0 +1,67 @@
+/* Service worker de Video Game Collector Tracker. VERSION se sustituye al empaquetar. */
+const VERSION = 'ab14b95589';
+const CORE = 'gct-core-' + VERSION;
+const IMG = 'gct-img';
+const PRECACHE = ['./', './index.html', './manifest.webmanifest',
+  './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
+const IMG_MAX = 400;
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CORE).then(c =>
+    Promise.allSettled(PRECACHE.map(u => c.add(new Request(u, {cache: 'reload'}))))));
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => k.startsWith('gct-core-') && k !== CORE).map(k => caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('message', e => { if(e.data === 'SKIP_WAITING') self.skipWaiting(); });
+
+async function trimImages(cache){
+  const keys = await cache.keys();
+  for(let i = 0; i < keys.length - IMG_MAX; i++) await cache.delete(keys[i]);
+}
+
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if(req.method !== 'GET') return;
+  const url = new URL(req.url);
+
+  if(url.origin === location.origin){
+    e.respondWith((async () => {
+      const cache = await caches.open(CORE);
+      const hit = await cache.match(req, {ignoreSearch: true});
+      if(hit) return hit;
+      try{
+        const res = await fetch(req);
+        if(res && res.ok && res.type === 'basic') cache.put(req.mode === 'navigate' ? './index.html' : req, res.clone());
+        return res;
+      }catch(err){
+        if(req.mode === 'navigate'){
+          const page = await cache.match('./index.html') || await cache.match('./');
+          if(page) return page;
+        }
+        throw err;
+      }
+    })());
+    return;
+  }
+
+  // Carátulas externas (RAWG): caché de imágenes, nunca respuestas opacas. La API no se intercepta.
+  if(req.destination === 'image' && url.protocol === 'https:' && url.hostname === 'media.rawg.io'){
+    e.respondWith((async () => {
+      const cache = await caches.open(IMG);
+      const hit = await cache.match(req.url);
+      if(hit) return hit;
+      try{
+        const res = await fetch(req.url, {mode: 'cors', credentials: 'omit'});
+        if(res && res.ok && res.type !== 'opaque'){ cache.put(req.url, res.clone()); trimImages(cache); }
+        return res;
+      }catch(err){ return Response.error(); }
+    })());
+  }
+});
