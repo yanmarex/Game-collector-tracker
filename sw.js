@@ -32,21 +32,27 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
 
   if(url.origin === location.origin){
+    const isPage = req.mode === 'navigate' || /(^|\/)(index\.html)?$/.test(url.pathname);
     e.respondWith((async () => {
       const cache = await caches.open(CORE);
+      if(isPage){
+        // Red primero (con tope de 4 s) para que una versión nueva llegue sin tocar nada; sin conexión, la copia guardada.
+        try{
+          const res = await Promise.race([
+            fetch(req, {cache: 'no-cache'}),
+            new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 4000))
+          ]);
+          if(res && res.ok && res.type === 'basic'){ cache.put('./index.html', res.clone()); return res; }
+        }catch(err){}
+        const page = await cache.match('./index.html', {ignoreSearch: true}) || await cache.match('./', {ignoreSearch: true});
+        if(page) return page;
+        return fetch(req);
+      }
       const hit = await cache.match(req, {ignoreSearch: true});
       if(hit) return hit;
-      try{
-        const res = await fetch(req);
-        if(res && res.ok && res.type === 'basic') cache.put(req.mode === 'navigate' ? './index.html' : req, res.clone());
-        return res;
-      }catch(err){
-        if(req.mode === 'navigate'){
-          const page = await cache.match('./index.html') || await cache.match('./');
-          if(page) return page;
-        }
-        throw err;
-      }
+      const res = await fetch(req);
+      if(res && res.ok && res.type === 'basic') cache.put(req, res.clone());
+      return res;
     })());
     return;
   }
