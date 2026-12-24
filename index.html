@@ -2962,8 +2962,8 @@ if(window.document.fonts && document.fonts.load){
 
 <div class="adv-panel" id="advPanel" hidden>
   <div class="adv-grid">
-    <div class="adv-field"><label for="advHoursMin">Horas desde</label><input type="number" id="advHoursMin" min="0" step="1" placeholder="0"></div>
-    <div class="adv-field"><label for="advHoursMax">Horas hasta</label><input type="number" id="advHoursMax" min="0" step="1" placeholder="∞"></div>
+    <div class="adv-field"><label for="advHoursMin">Horas desde</label><input type="number" id="advHoursMin" min="0" step="any" placeholder="0"></div>
+    <div class="adv-field"><label for="advHoursMax">Horas hasta</label><input type="number" id="advHoursMax" min="0" step="any" placeholder="∞"></div>
     <div class="adv-field"><label for="advRating">Rating mínimo</label>
       <select id="advRating"><option value="">Cualquiera</option><option value="1">★ 1 o más</option><option value="2">★★ 2 o más</option><option value="3">★★★ 3 o más</option><option value="4">★★★★ 4 o más</option><option value="5">★★★★★ solo 5</option><option value="none">Sin valorar</option></select></div>
     <div class="adv-field"><label for="advYear">Año de finalización</label><select id="advYear"><option value="">Cualquiera</option></select></div>
@@ -3019,7 +3019,7 @@ if(window.document.fonts && document.fonts.load){
       <div class="timerwarn-custom">
         <label for="timerWarnHours">Me olvidé de pararlo: jugué solo…</label>
         <div class="timerwarn-row">
-          <input type="number" id="timerWarnHours" min="0.25" step="0.25" placeholder="Horas (ej. 2.5)">
+          <input type="number" id="timerWarnHours" min="0.01" step="any" placeholder="Horas (ej. 2.5)">
           <button type="button" class="btn-io" id="timerWarnSaveCustom">Guardar esas horas</button>
         </div>
       </div>
@@ -3123,7 +3123,7 @@ if(window.document.fonts && document.fonts.load){
         </div>
         <div class="field">
           <label for="hours" id="hoursLabel">Horas jugadas</label>
-          <input type="number" id="hours" min="0" max="100000" step="0.5" placeholder="0">
+          <input type="number" id="hours" min="0" max="100000" step="any" placeholder="0">
           <div class="hours-breakdown" id="hoursBreakdown" style="display:none;"></div>
           <button type="button" class="sessions-link" id="openSessionsFromForm" style="display:none;"></button>
         </div>
@@ -3167,7 +3167,7 @@ if(window.document.fonts && document.fonts.load){
 
       <div class="field">
         <label for="estPlaytime">Duración media estimada <span class="field-label-hint">(vía RAWG, opcional)</span></label>
-        <input type="number" id="estPlaytime" min="0" max="100000" step="1" placeholder="Se rellena solo al elegir carátula o sugerencia">
+        <input type="number" id="estPlaytime" min="0" max="100000" step="any" placeholder="Se rellena solo al elegir carátula o sugerencia">
       </div>
 
       <div class="field">
@@ -3484,7 +3484,7 @@ if(window.document.fonts && document.fonts.load){
       <button type="button" class="btn-io sessions-timer-btn" id="sessionsTimerBtn">⏱ Iniciar temporizador</button>
       <form id="sessionAddForm" class="session-add-row" autocomplete="off">
         <input type="date" id="sessionDate" required aria-label="Fecha">
-        <input type="number" id="sessionHours" min="0.25" max="24" step="0.25" placeholder="Horas" required aria-label="Horas">
+        <input type="number" id="sessionHours" min="0.01" max="24" step="any" placeholder="Horas" required aria-label="Horas">
         <input type="text" id="sessionNote" class="session-note" maxlength="80" placeholder="Nota (opcional): «Terminé el jefe del templo»" aria-label="Nota">
         <button type="submit" class="btn-io">+ Añadir sesión</button>
       </form>
@@ -3812,6 +3812,7 @@ if(window.document.fonts && document.fonts.load){
   const SOUND_KEY = 'gameCollectorTracker.soundEnabled';
   let games = [];
   let trashedGames = [];
+  let purgedAtLoad = [];
   let currentFilter = 'todos';
   let currentSort = 'recientes';
   let currentRating = 0;
@@ -4083,6 +4084,7 @@ if(window.document.fonts && document.fonts.load){
       trashRefs.forEach(([n, k])=>coverRefs.set(n.id, k));
       const cutoff = Date.now() - TRASH_RETENTION_DAYS * 86400000;
       const before = trashedGames.length;
+      purgedAtLoad = trashedGames.filter(g => !((g.deletedAt || 0) > cutoff)).map(g=>g.id);
       trashedGames = trashedGames.filter(g => (g.deletedAt || 0) > cutoff);
       if(trashedGames.length !== before) saveTrash();
     }catch(e){
@@ -4127,13 +4129,35 @@ if(window.document.fonts && document.fonts.load){
   // Sincroniza varias pestañas abiertas: si otra pestaña guarda, recarga los datos
   // aquí para no pisarlos después con una copia antigua.
   window.addEventListener('storage', (e)=>{
-    if(e.key === TIMER_KEY){ timerState = loadTimer(); try{ renderTimerBar(); }catch(err){} return; }
+    if(e.key === TIMER_KEY){
+      const prev = timerState; timerState = loadTimer();
+      // el aviso de «¿Sigues jugando?» hablaba del temporizador anterior
+      if(prev && (!timerState || timerState.gameId !== prev.gameId || timerState.startedAt !== prev.startedAt || timerState.snoozeUntil !== prev.snoozeUntil)){ try{ closeTimerWarn(); }catch(err){} }
+      try{ renderTimerBar(); }catch(err){} return;
+    }
+    // listas, metas y rankings: sin esto, esta pestaña los pisaría con su copia antigua al guardar
+    if(e.key === LISTS_KEY){ loadLists(); if(activeList && !customLists.includes(activeList)) activeList = null; try{ renderAll(); }catch(err){} return; }
+    if(e.key === GOALS_KEY){ loadGoals(); return; }
+    if(e.key === RANK_KEY){ loadRankings(); return; }
     if(e.key !== STORAGE_KEY && e.key !== TRASH_KEY) return;
     load();
     try{ renderAll(); }catch(err){}
     coversHydrated = !coverStoreOk;
     hydrateCovers();
   });
+
+  // Escape con ventanas apiladas (p. ej. sesiones sobre el formulario): cierra solo la de arriba
+  window.addEventListener('keydown', (e)=>{
+    if(e.key !== 'Escape') return;
+    const open = [...document.querySelectorAll('.overlay.open')];
+    if(open.length < 2) return;
+    const z = el => parseInt(getComputedStyle(el).zIndex, 10) || 0;
+    const top = open.reduce((a, b)=> z(b) >= z(a) ? b : a);   // a igual z-index, la posterior en el documento queda encima
+    const x = top.querySelector('.close-x');
+    if(!x) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    x.click();
+  }, true);
 
   // ---------- helpers ----------
   function uid(){
@@ -4913,9 +4937,51 @@ if(window.document.fonts && document.fonts.load){
     document.getElementById('listInput').value = '';
     renderListChips();
     updateDupHint();
+    formSnap = null;
+    if(game) snapshotForm();
     overlay.classList.add('open');
     setTimeout(()=>document.getElementById('title').focus(), 50);
     Sound.open();
+  }
+  // lo que guardaría el formulario tal como está ahora
+  function formData(o){
+    return {
+      collector: document.getElementById('exCollector').checked,
+      dlc: document.getElementById('exDlc').checked,
+      sealed: document.getElementById('exSealed').checked,
+      series: o.series,
+      title: o.title,
+      console: document.getElementById('console').value,
+      ownership: document.getElementById('ownership').value,
+      review: document.getElementById('review').value.trim(),
+      rating: currentRating,
+      status: currentStatus,
+      baseHours: o.base,
+      hours: Math.round((o.base + editingSessionsSum()) * 100) / 100,
+      estPlaytime: Math.max(0, parseFloat(document.getElementById('estPlaytime').value) || 0),
+      targetPrice: currentStatus === 'deseado' ? Math.min(100000, Math.max(0, Math.round((parseFloat(document.getElementById('targetPrice').value) || 0) * 100) / 100)) : 0,
+      seenPrice: currentStatus === 'deseado' ? Math.min(100000, Math.max(0, Math.round((parseFloat(document.getElementById('seenPrice').value) || 0) * 100) / 100)) : 0,
+      priceHistory: [],
+      tags: [...currentTags],
+      lists: [...currentLists],
+      subRatings: o.extras.sub,
+      trophies: o.extras.trophies,
+      endings: o.extras.endings,
+      startDate: o.startDate,
+      endDate: o.endDate,
+      cover: currentCover,
+      replayed: currentReplayed,
+      replayCount: currentReplayed ? Math.max(0, parseInt(replayCountInput.value, 10) || 0) : 0,
+    };
+  }
+  // foto al abrir la edición: al guardar solo se aplica lo que el usuario cambió (así no se pisa lo que
+  // otra pestaña o el temporizador hayan cambiado mientras el formulario estaba abierto)
+  let formSnap = null, formSnapHist = '';
+  function snapshotForm(){
+    const v = id => document.getElementById(id).value;
+    formSnapHist = JSON.stringify(sanitizeHist(currentPriceHist));
+    formSnap = formData({ title: v('title').trim(), series: v('series').replace(/\s+/g, ' ').trim().slice(0, 40), startDate: startDateEl.value || '', endDate: endDateEl.value || '',
+      extras: readFormExtras(), base: Math.max(0, parseFloat(v('hours')) || 0) });
   }
   function closeModal(){
     overlay.classList.remove('open');
@@ -6830,7 +6896,7 @@ ${cards}
     const startDate = startDateEl.value || '';
     let endDate = endDateEl.value || '';
     // al pasar un juego existente a "completado" sin fecha de fin: poner hoy
-    if(editingId && currentStatus === 'completado' && !endDate){
+    if(editingId && currentStatus === 'completado' && !endDate && !(formSnap && formSnap.status === 'completado')){
       const prev = games.find(g=>g.id === editingId);
       const today = todayLocalISO();
       if(prev && prev.status !== 'completado' && (!startDate || startDate <= today)) endDate = today;
@@ -6859,34 +6925,7 @@ ${cards}
     let seriesName = document.getElementById('series').value.replace(/\s+/g, ' ').trim().slice(0, 40);
     if(seriesName){ const ex = seriesGroups(editingId).get(foldText(seriesName)); if(ex) seriesName = ex.name; }
 
-    const data = {
-      collector: document.getElementById('exCollector').checked,
-      dlc: document.getElementById('exDlc').checked,
-      sealed: document.getElementById('exSealed').checked,
-      series: seriesName,
-      title,
-      console: document.getElementById('console').value,
-      ownership: document.getElementById('ownership').value,
-      review: document.getElementById('review').value.trim(),
-      rating: currentRating,
-      status: currentStatus,
-      baseHours: baseHoursInput,
-      hours: Math.round((baseHoursInput + editingSessionsSum()) * 100) / 100,
-      estPlaytime: Math.max(0, parseFloat(document.getElementById('estPlaytime').value) || 0),
-      targetPrice: currentStatus === 'deseado' ? Math.min(100000, Math.max(0, Math.round((parseFloat(document.getElementById('targetPrice').value) || 0) * 100) / 100)) : 0,
-      seenPrice: currentStatus === 'deseado' ? Math.min(100000, Math.max(0, Math.round((parseFloat(document.getElementById('seenPrice').value) || 0) * 100) / 100)) : 0,
-      priceHistory: [],
-      tags: [...currentTags],
-      lists: [...currentLists],
-      subRatings: extras.sub,
-      trophies: extras.trophies,
-      endings: extras.endings,
-      startDate,
-      endDate,
-      cover: currentCover,
-      replayed: currentReplayed,
-      replayCount: currentReplayed ? Math.max(0, parseInt(replayCountInput.value, 10) || 0) : 0,
-    };
+    const data = formData({ title, series: seriesName, startDate, endDate, extras, base: baseHoursInput });
 
     // historial: solo se anota si el precio visto cambió (o aún no hay registros)
     let priceMsg = null, priceBefore = null;
@@ -6898,9 +6937,17 @@ ${cards}
         data.priceHistory = h;
       } else delete data.priceHistory;
     }
+    const dropHist = !data.priceHistory && !(formSnap && formSnap.status === data.status);
+    if(editingId && formSnap){
+      const same = k => JSON.stringify(data[k]) === JSON.stringify(formSnap[k]);
+      const keepHours = same('baseHours');
+      Object.keys(data).forEach(k=>{ if(k !== 'hours' && k !== 'priceHistory' && same(k)) delete data[k]; });
+      if(keepHours) delete data.hours;
+      if(data.status === undefined && data.seenPrice === undefined && JSON.stringify(sanitizeHist(currentPriceHist)) === formSnapHist) delete data.priceHistory;
+    }
     if(editingId){
       const idx = games.findIndex(g=>g.id === editingId);
-      if(idx !== -1){ priceBefore = { targetPrice: games[idx].targetPrice, seenPrice: games[idx].status === 'deseado' ? games[idx].seenPrice : 0 }; const _u = Undo.begin([editingId]); games[idx] = {...games[idx], ...data}; if(!data.priceHistory) delete games[idx].priceHistory; Undo.commit(_u, 'Edición de «' + data.title + '»'); priceMsg = priceNotice(games[idx], priceBefore); }
+      if(idx !== -1){ priceBefore = { targetPrice: games[idx].targetPrice, seenPrice: games[idx].status === 'deseado' ? games[idx].seenPrice : 0 }; const _u = Undo.begin([editingId]); games[idx] = {...games[idx], ...data}; if(dropHist) delete games[idx].priceHistory; Undo.commit(_u, 'Edición de «' + games[idx].title + '»'); priceMsg = priceNotice(games[idx], priceBefore); }
       else showToast('Este juego ya no existe (¿lo eliminaste en otra pestaña?). No se guardaron los cambios.', 'err');
     } else {
       const maxPriority = games.reduce((m,g)=> Math.max(m, g.priority ?? -1), -1);
@@ -6939,6 +6986,11 @@ ${cards}
     if(idx === -1) return;
     const [restored] = trashedGames.splice(idx, 1);
     delete restored.deletedAt;
+    if(games.some(g=>g.id === restored.id)){   // p. ej. se importó una copia que ya lo contenía
+      const old = restored.id;
+      restored.id = uid();
+      if(coverRefs.has(old)) coverRefs.set(restored.id, coverRefs.get(old));
+    }
     games.unshift(restored);
     save();
     saveTrash();
@@ -6954,6 +7006,7 @@ ${cards}
     if(idx === -1) return;
     trashedGames.splice(idx, 1);
     saveTrash();
+    Undo.forget([id]);
     updateTrashBadge();
     renderTrashList();
     Sound.click();
@@ -6962,6 +7015,7 @@ ${cards}
   function emptyTrash(){
     if(trashedGames.length === 0) return;
     if(!confirm(`Esto eliminará definitivamente ${trashedGames.length} juego${trashedGames.length===1?'':'s'} de la papelera. No podrás recuperarlos. ¿Continuar?`)) return;
+    Undo.forget(trashedGames.map(g=>g.id));
     trashedGames = [];
     saveTrash();
     updateTrashBadge();
@@ -7049,7 +7103,7 @@ ${cards}
     return c;
   }
   const Undo = (function(){
-    const MAX = 30, UNDO_KEY = 'gameCollectorTracker.undo', PERSIST_MAX = 400000;
+    const MAX = 30, UNDO_KEY = 'gameCollectorTracker.undo', HIST_OP_KEY = 'gameCollectorTracker.histop', PERSIST_MAX = 400000;
     const undoS = [], redoS = [];
     const keyOf = g => JSON.stringify(g, (k, v)=> k === 'cover' ? undefined : v);
     let persistTimer = null;
@@ -7099,6 +7153,7 @@ ${cards}
         [['u', undoS], ['r', redoS]].forEach(([k, arr])=>{
           (Array.isArray(d[k]) ? d[k].slice(-MAX) : []).forEach(raw=>{ const e = loadEntry(raw); if(e) arr.push(e); });
         });
+        if(purgedAtLoad.length) forget(purgedAtLoad);   // caducados de la papelera al abrir
       }catch(e){ try{ localStorage.removeItem(UNDO_KEY); }catch(_){} }
     }
     function updateButtons(){
@@ -7163,13 +7218,47 @@ ${cards}
       return true;
     }
     setTimeout(()=>{ loadPersisted(); updateButtons(); }, 0);   // tras inicializar todo el script (usa el sanitizador de importación)
+    // borrado definitivo: el historial no puede resucitar esos juegos ni conservar sus datos
+    // avisa a las otras pestañas abiertas, que tienen su propio historial en memoria
+    function tell(op){ try{ localStorage.setItem(HIST_OP_KEY, JSON.stringify(Object.assign(op, { n: Date.now() + Math.random() }))); }catch(e){} }
+    function forget(ids, remote){
+      if(!ids.length) return;
+      const set = new Set(ids);
+      [undoS, redoS].forEach(arr=>{
+        for(let i = arr.length - 1; i >= 0; i--){
+          arr[i].changes = arr[i].changes.filter(c=>!set.has(c.id));   // se modifica la entrada: los avisos «Deshacer» la siguen reconociendo
+          if(!arr[i].changes.length) arr.splice(i, 1);
+        }
+      });
+      updateButtons();
+      if(!remote){ persistNow(); tell({ forget: [...set] }); }   // la pestaña que borra es la que guarda el historial
+    }
+    // lista renombrada (nuevo = texto) o eliminada (nuevo = null): los estados guardados deben seguirla
+    function renameList(old, neu, remote){
+      [undoS, redoS].forEach(arr=>arr.forEach(e=>e.changes.forEach(c=>{
+        if(c.state && Array.isArray(c.state.lists)) c.state.lists = c.state.lists.map(x=>x === old ? neu : x).filter(Boolean);
+      })));
+      if(!remote){ persistNow(); tell({ from: old, to: neu }); }
+    }
+    function clear(remote){
+      undoS.length = 0; redoS.length = 0; updateButtons();
+      if(!remote){ persistNow(); tell({ clear: true }); }
+    }
+    window.addEventListener('storage', (e)=>{
+      if(e.key !== HIST_OP_KEY || !e.newValue) return;
+      let op; try{ op = JSON.parse(e.newValue); }catch(err){ return; }
+      if(!op) return;
+      if(op.clear === true) clear(true);
+      else if(Array.isArray(op.forget)) forget(op.forget, true);
+      else if(typeof op.from === 'string') renameList(op.from, typeof op.to === 'string' ? op.to : null, true);
+    });
     return {
-      begin, commit, pushAdd, updateButtons,
+      begin, commit, pushAdd, updateButtons, forget, renameList,
       undo: ()=>run(undoS, redoS, 'Deshecho', 'No hay nada que deshacer.'),
       redo: ()=>run(redoS, undoS, 'Rehecho', 'No hay nada que rehacer.'),
       // para los avisos «Deshacer»: solo actúa si esa entrada sigue siendo la última
       undoIfTop: (entry)=> !!entry && undoS[undoS.length-1] === entry && run(undoS, redoS, 'Deshecho', ''),
-      clear: ()=>{ undoS.length = 0; redoS.length = 0; updateButtons(); persistNow(); }
+      clear: ()=>clear()
     };
   })();
   Undo.updateButtons();
@@ -7757,10 +7846,11 @@ ${cards}
   const goalsOverlay = document.getElementById('goalsOverlay');
   const GOAL_PERIODS = ['week','month','quarter','year'];
   let goals = [];
-  try{
-    const g = JSON.parse(localStorage.getItem(GOALS_KEY) || '[]');
-    goals = normalizeGoals(g);
-  }catch(e){ goals = []; }
+  function loadGoals(){
+    try{ goals = normalizeGoals(JSON.parse(localStorage.getItem(GOALS_KEY) || '[]')); }
+    catch(e){ goals = []; }
+  }
+  loadGoals();
   function normalizeGoals(list){
     if(!Array.isArray(list)) return [];
     return list.filter(g=>g && ['completed','hours','days'].includes(g.type) && GOAL_PERIODS.includes(g.period) && Number(g.target) > 0)
@@ -8371,10 +8461,13 @@ ${cards}
   // ---------- custom lists ----------
   const LISTS_KEY = 'gameCollectorTracker.lists';
   let customLists = [];
-  try{
-    const l = JSON.parse(localStorage.getItem(LISTS_KEY) || '[]');
-    if(Array.isArray(l)) customLists = l.filter(x=>typeof x === 'string' && x.trim()).map(x=>x.trim().slice(0,30));
-  }catch(e){}
+  function loadLists(){
+    try{
+      const l = JSON.parse(localStorage.getItem(LISTS_KEY) || '[]');
+      customLists = Array.isArray(l) ? l.filter(x=>typeof x === 'string' && x.trim()).map(x=>x.trim().slice(0,30)) : [];
+    }catch(e){}
+  }
+  loadLists();
   let activeList = null;
   let currentLists = [];
   let currentPriceHist = [], phOpenSeen = 0;
@@ -8493,6 +8586,7 @@ ${cards}
       if(clash && !sameName(clash, name)){ showToast('Ya existe una lista con ese nombre.', 'err'); return; }
       const rename = arr => arr.forEach(g=>{ if(Array.isArray(g.lists)) g.lists = g.lists.map(x=>x === name ? nn : x); });
       rename(games); rename(trashedGames);
+      Undo.renameList(name, nn);
       customLists = customLists.filter(x=>x !== name); customLists.push(nn);
       if(activeList === name) activeList = nn;
       saveLists(); save(); saveTrash(); renderListsManager(); renderAll(); Sound.success();
@@ -8501,6 +8595,7 @@ ${cards}
       if(!confirm('¿Eliminar la lista «' + name + '»?' + (n ? '\nLos ' + n + ' juegos NO se borran, solo dejan de estar en la lista.' : ''))) return;
       const strip = arr => arr.forEach(g=>{ if(Array.isArray(g.lists)) g.lists = g.lists.filter(x=>x !== name); });
       strip(games); strip(trashedGames);
+      Undo.renameList(name, null);
       customLists = customLists.filter(x=>x !== name);
       if(activeList === name) activeList = null;
       saveLists(); save(); saveTrash(); renderListsManager(); renderAll(); Sound.delete();
@@ -9719,8 +9814,16 @@ ${cards}
     }
     // la moneda solo se adopta al reemplazar o al importar en una colección vacía (p. ej. un dispositivo nuevo)
     if(isFull && (c.mode === 'replace' || wasEmpty) && typeof c.parsed.currency === 'string') setCurrency(c.parsed.currency);
+    // colección vacía (p. ej. un dispositivo nuevo): al combinar también se recuperan las metas y rankings de la copia
+    if(c.mode !== 'replace' && wasEmpty && isFull){
+      if(!goals.length && Array.isArray(c.parsed.goals)){ goals = normalizeGoals(c.parsed.goals); saveGoals(); }
+      const rankEmpty = !TIERS.some(t=>rankings.tiers[t.k].length) && !Object.keys(rankings.top).some(k=>rankings.top[k].length);
+      if(rankEmpty && c.parsed.rankings){ rankings = normalizeRankings(c.parsed.rankings); saveRankings(); }
+    }
     Undo.clear();
+    if(c.mode === 'replace'){ customLists = []; activeList = null; }   // «Reemplazar todo» también sustituye las listas
     mergeImportedListNames(isFull ? c.parsed.lists : []);
+    if(c.mode === 'replace') saveLists();
     const wasReplace = c.mode === 'replace';
     closeImportDialog();
     save(); renderAll(); shrinkAllCovers(false);
@@ -9972,8 +10075,11 @@ ${cards}
     return out;
   }
   let rankings;
-  try{ rankings = normalizeRankings(JSON.parse(localStorage.getItem(RANK_KEY) || 'null')); }
-  catch(e){ rankings = normalizeRankings(null); }
+  function loadRankings(){
+    try{ rankings = normalizeRankings(JSON.parse(localStorage.getItem(RANK_KEY) || 'null')); }
+    catch(e){ rankings = normalizeRankings(null); }
+  }
+  loadRankings();
   function saveRankings(){ try{ localStorage.setItem(RANK_KEY, JSON.stringify(rankings)); scheduleAutoBackup(); }catch(e){} }
   function pruneRankings(){
     const ids = new Set(games.map(g=>g.id));
