@@ -1,5 +1,5 @@
 /* Service worker de Video Game Collector Tracker. VERSION se sustituye al empaquetar. */
-const VERSION = 'd573c62df0';
+const VERSION = '386df77d32';
 const CORE = 'gct-core-' + VERSION;
 const IMG = 'gct-img';
 const PRECACHE = ['./', './index.html', './manifest.webmanifest',
