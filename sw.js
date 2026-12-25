@@ -1,14 +1,20 @@
 /* Service worker de Video Game Collector Tracker. VERSION se sustituye al empaquetar. */
-const VERSION = '38d5edb4bb';
+const VERSION = '022b577fce';
 const CORE = 'gct-core-' + VERSION;
 const IMG = 'gct-img';
 const PRECACHE = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 const IMG_MAX = 400;
+const abs = u => new URL(u, self.registration.scope).pathname;
+const OWN = new Set(PRECACHE.map(abs));
+const PAGES = new Set(['./', './index.html'].map(abs));
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CORE).then(c =>
-    Promise.allSettled(PRECACHE.map(u => c.add(new Request(u, {cache: 'reload'}))))));
+  // La página es obligatoria: si no se puede guardar, la instalación falla y sigue la versión anterior.
+  e.waitUntil(caches.open(CORE).then(async c => {
+    await c.add(new Request('./index.html', {cache: 'reload'}));
+    await Promise.allSettled(PRECACHE.filter(u => u !== './index.html').map(u => c.add(new Request(u, {cache: 'reload'}))));
+  }));
 });
 
 self.addEventListener('activate', e => {
@@ -32,7 +38,9 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
 
   if(url.origin === location.origin){
-    const isPage = req.mode === 'navigate' || /(^|\/)(index\.html)?$/.test(url.pathname);
+    // Solo los archivos de esta app: otras páginas o carpetas del mismo sitio no se tocan.
+    if(!OWN.has(url.pathname)) return;
+    const isPage = PAGES.has(url.pathname);
     e.respondWith((async () => {
       const cache = await caches.open(CORE);
       if(isPage){
@@ -67,7 +75,7 @@ self.addEventListener('fetch', e => {
         const res = await fetch(req.url, {mode: 'cors', credentials: 'omit'});
         if(res && res.ok && res.type !== 'opaque'){ cache.put(req.url, res.clone()); trimImages(cache); }
         return res;
-      }catch(err){ return Response.error(); }
+      }catch(err){ return fetch(req); }   // sin CORS: se carga como lo haría la página, sin guardarla
     })());
   }
 });
